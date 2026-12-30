@@ -10,7 +10,11 @@ The key works for food only. It cannot see or change workouts.
 
 ## Add food
 
-Send a POST to `URL` with `Content-Type: application/json`. The key goes in the JSON body, because the server cannot read headers.
+Send a POST to `URL` with `Content-Type: application/json`. Put the key in one of these places. The server cannot read headers.
+
+- In the JSON body, as `token` (see the example).
+- In the link: `URL?token=FOOD_KEY`, with no `token` in the body. Use this if your credential store cannot fill in a JSON body. You can then store the full link, key included, as one secret.
+
 The server answers with a redirect. Follow it with a GET (`curl -L` and most HTTP libraries do this by default; do not force POST on the redirect).
 
 ```json

@@ -112,7 +112,12 @@ function handlePost(e) {
   } catch (err) {
     return { error: 'bad request body' };
   }
-  const who = body ? whoIs(body.token) : '';
+  if (!body) return { error: 'bad token' };
+  let who = whoIs(body.token);
+  if (!who && body.token === undefined) {
+    // Some agents can only put a stored key in the link. The main secret never works this way.
+    who = whoIs((e.parameter && e.parameter.token) || '') === 'agent' ? 'agent' : '';
+  }
   if (!who) return { error: 'bad token' };
   if (who === 'agent' && AGENT_ACTIONS.indexOf(body.action) < 0) return { error: AGENT_LIMIT };
   // Without this check, a request with no workout data would empty the data tab.
