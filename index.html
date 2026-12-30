@@ -1342,6 +1342,8 @@ const sync={
       S=j.state; registerCustomSubs(); try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} mem=S;
       renderAll(); renderSyncUI();
       this.status('on','Downloaded newer data from the sheet.');
+    } else if(j.state&&(S.updatedAt||0)>(j.state.updatedAt||0)){
+      await this.push(); // logged with no internet: the sheet does not have it yet
     } else {
       this.status('on','Nothing newer on the sheet — this device is already up to date.');
     }
@@ -1789,6 +1791,10 @@ document.addEventListener('visibilitychange',()=>{
   renderFood(); syncFood(true);
 });
 
+</script>
+<script>
+/* Keeps a copy of the app on the phone, so it opens with no internet. See sw.js. */
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
