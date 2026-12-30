@@ -53,7 +53,7 @@ The **Today** screen shows the day: calories left, protein, carbs, fat, meals an
 - **Targets:** tap **Set a target** (later **Change target**) on Today. Each target has a start date, so older days keep their old target.
 - **Add food:** tap **+** in a meal. Tap **+** next to each food you ate, then tap the blue button to add them all. Tap a food's name to change the amount first. Tap **Type it in** for a new food.
 - **Same as yesterday:** tap **Copy yesterday** in an empty meal, or **Yesterday** on the add page.
-- **Offline:** food is saved on the phone first and sent to the Sheet when there is a connection. The line at the bottom of the tab says what is still waiting. The app itself needs a connection to open.
+- **Offline:** food is saved on the phone first and sent to the Sheet when there is a connection. The line at the bottom of the Food screen says what is still waiting.
 - **Food is not part of the workout backup.** "Save a workout backup", "Load a workout backup" and "Reset workouts" only touch workouts. Food lives in the Sheet.
 
 The script makes these tabs in your Sheet the first time the app asks for food:
@@ -79,6 +79,14 @@ Any AI agent that can call a web API can add food. It gets its own key, which wo
 3. Give it your `/exec` URL and the food key through its secure credential prompt, not in the chat.
 
 To stop an agent, run `newFoodKey` again. The old key stops working at once. You do not need to redeploy.
+
+## No internet (at the gym)
+
+The app opens with no internet after you opened it one time with internet. `sw.js` keeps a copy of the page on the phone. With internet you always get the newest page. On slow internet it opens the saved copy after 3 seconds, and you get the newest page the next time.
+
+Workouts are saved on the phone. If a set did not reach the Sheet, the app sends it the next time you open the app with internet.
+
+`sw.js` must be in the same folder as `index.html`. It never saves anything from your Sheet. If the app gets more files, add them to `sw.js`.
 
 ## Apple Health (iPhone Shortcut)
 
