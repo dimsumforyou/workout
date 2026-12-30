@@ -17,9 +17,9 @@ Makes your logs live across phone + laptop, with the Google Sheet as your person
 2. **Extensions → Apps Script** → delete the sample code → paste in `Code.gs` from this repo.
 3. Change `SECRET` in the script to your own random string.
 4. **Deploy → New deployment → Web app** → Execute as: **Me** · Who has access: **Anyone** → Deploy, authorize, copy the URL ending in `/exec`.
-5. In Iron Log → **Data tab → Cloud sync**: paste the URL and your secret → **Connect**. This just saves your credentials — it doesn't upload or download anything by itself. Two buttons then appear: **Download from sheet** (brings the sheet's data onto this device, only if the sheet's copy is newer) and **Upload to sheet** (sends this device's data to the sheet, overwriting what's there). Use Download first on a new device to check for existing data before Uploading.
+5. In Iron Log → person icon (**Settings**) → **Google Sheet sync → Set up sync**: paste the URL and your secret → **Connect**. This just saves your credentials — it doesn't upload or download anything by itself. Two buttons then appear: **Download** (brings the sheet's data onto this device, only if the sheet's copy is newer) and **Upload** (sends this device's data to the sheet, overwriting what's there). Use Download first on a new device to check for existing data before Uploading.
 
-From then on: every logged set auto-uploads to the sheet in the background (2.5s debounce), the app auto-downloads on open and whenever you return to the tab, and newest data wins — the Data tab shows "This device's data last changed: X ago" so you can see which way a manual Download/Upload would go. The script manages two workout tabs automatically: **data** (raw state, chunked across rows to stay under Sheets' 50k-per-cell limit — years of logs are fine; don't hand-edit) and **log** (human-readable mirror: one row per exercise per session with cycle, week, day, sets, top set, and notes — regenerated on every sync).
+From then on: every logged set auto-uploads to the sheet in the background (2.5s debounce), the app auto-downloads on open and whenever you return to the tab, and newest data wins — Settings shows when the workouts on this device last changed so you can see which way a manual Download/Upload would go. The script manages two workout tabs automatically: **data** (raw state, chunked across rows to stay under Sheets' 50k-per-cell limit — years of logs are fine; don't hand-edit) and **log** (human-readable mirror: one row per exercise per session with cycle, week, day, sets, top set, and notes — regenerated on every sync).
 
 ### If you edit the script later
 
@@ -32,7 +32,7 @@ This keeps the same `/exec` URL, so you don't need to update anything in the app
 ### Troubleshooting
 
 - **Status shows "error" with a message like `bad token`:** the secret pasted into the app doesn't match `SECRET` in the deployed script exactly. Re-copy it — special characters (`&`, `*`, etc.) are fine, the app handles them for you.
-- **Status shows "error" with `read failed: ...`:** something non-JSON ended up in the `data` tab (a stray label, a manually typed cell). Select all the content in that tab and delete it, then tap **Upload to sheet** — the next successful upload will repopulate it correctly.
+- **Status shows "error" with `read failed: ...`:** something non-JSON ended up in the `data` tab (a stray label, a manually typed cell). Select all the content in that tab and delete it, then tap **Upload** — the next successful upload will repopulate it correctly.
 - **Want to check the backend directly, bypassing the app?** Visit `your-exec-url?token=your-secret` in a browser (URL-encode special characters in the secret, e.g. `&` → `%26`, `*` → `%2A`). You'll get the raw JSON response: `{"state": null}` means nothing's synced yet, `{"state": {...}}` means it's working, `{"error": "bad token"}` means the token doesn't match.
 - **Double-check you're editing the right script.** Opening `script.google.com` directly lists all your Apps Script projects — container-bound scripts show up there too, but a brand-new "Untitled project" you accidentally created isn't connected to your Sheet at all. Open Apps Script *from inside the actual Sheet* (Extensions → Apps Script) to be sure you're editing the one that's actually deployed.
 
@@ -48,13 +48,13 @@ Site updates are separate from data — pushing a new `index.html` to GitHub nev
 
 ## Food log
 
-The **Food** tab logs calories, protein, carbs and fat for each day.
+The **Today** screen shows the day: calories left, protein, carbs, fat, meals and the next workout. The **Food** screen lists each food.
 
-- **Targets:** tap **Set daily targets**. Each target has a start date, so older days keep their old target.
-- **Add food:** tap **+ Add food** in a meal. Tap **+** next to a saved or recent food to log it at once, or tap its name to change the amount first.
-- **Same as yesterday:** tap **Copy yesterday's meal**.
-- **Offline:** food is saved on the phone first and sent to the Sheet when there is a connection. The line at the bottom of the tab says what is still waiting.
-- **Food is not part of the workout backup.** "Export backup", "Import backup" and "Reset all data" only touch workouts. Food lives in the Sheet.
+- **Targets:** tap **Set a target** (later **Change target**) on Today. Each target has a start date, so older days keep their old target.
+- **Add food:** tap **+** in a meal. Tap **+** next to each food you ate, then tap the orange button to add them all. Tap a food's name to change the amount first. Tap **Type it in** for a new food.
+- **Same as yesterday:** tap **Copy yesterday** in an empty meal, or **Yesterday** on the add page.
+- **Offline:** food is saved on the phone first and sent to the Sheet when there is a connection. The line at the bottom of the Food screen says what is still waiting.
+- **Food is not part of the workout backup.** "Save a workout backup", "Load a workout backup" and "Reset workouts" only touch workouts. Food lives in the Sheet.
 
 The script makes these tabs in your Sheet the first time the app asks for food:
 
@@ -68,7 +68,7 @@ The script makes these tabs in your Sheet the first time the app asks for food:
 
 You can add your own columns to these tabs, but do not rename the existing ones.
 
-**Updating from an older version:** put the new `Code.gs` in your script (keep your own `SECRET`) and deploy a **new version** *before* you use the new app. Until then the Food tab keeps food on the phone and tells you the Sheet has the old script.
+**Updating from an older version:** put the new `Code.gs` in your script (keep your own `SECRET`) and deploy a **new version** *before* you use the new app. Until then the Food screen keeps food on the phone and tells you the Sheet has the old script.
 
 ## Let an AI log food for you
 
@@ -102,22 +102,26 @@ Metrics: `weight`, `steps`, `active_energy`, `resting_hr`, `sleep_hours`. Send t
 
 ## Swapping an exercise (machine taken, equipment broken, etc.)
 
-Tap any exercise title in the Train tab — it expands a swap panel right under it:
+Open a lift on the Train screen and tap **Swap lift**:
 
 - **Sub options** — pulled straight from Nippard's own substitution list for that slot, so you're always picking something built for the same target/purpose.
-- **+ New exercise** — type in anything not listed (e.g. a home-gym stand-in). It's saved permanently to that slot's dropdown, so it's there to pick again in any future week without retyping.
+- **New lift** — type in anything not listed (e.g. a home-gym stand-in). It's saved permanently to that slot's dropdown, so it's there to pick again in any future week without retyping.
 - The sets/reps/RPE/rest prescription stays the same as the slot calls for — only the movement changes.
-- The swap applies to that specific week's session only; other weeks keep showing the default (or whatever you separately picked for them). A gold "swapped" tag marks any session where you're off the default, and tapping the original name again resets it.
+- The swap applies to that specific week's session only; other weeks keep showing the default (or whatever you separately picked for them). A "Swapped" tag marks any session where you're off the default, and tapping the original name again resets it.
 - Progress is tracked per-movement, so a substitute builds its own chart in the Progress tab rather than muddying the main lift's history — pick the swapped name from the exercise picker there to see it.
+
+## Dark mode
+
+The app is dark. To change it, tap the person icon → **Dark mode** → **Off**, or **Same as phone** to follow the phone's setting. Each device keeps its own choice.
 
 ## How data works
 
 - Logs save automatically to the browser's local storage on your phone — no backend, nothing leaves your device.
-- **Data tab → Export backup** downloads a JSON snapshot. Do this occasionally; clearing browser data or switching phones wipes local storage. **Import backup** restores it.
-- **Start next cycle** rolls the program back to Week 1 as Cycle 2 without touching history — charts and "Last session" lines run continuously across cycles. No more new sheets.
+- **Settings → Save a workout backup** downloads a JSON snapshot. Do this occasionally; clearing browser data or switching phones wipes local storage. **Load a workout backup** restores it.
+- **Start next cycle** rolls the program back to Week 1 as Cycle 2 without touching history — charts and "Last time" lines run continuously across cycles. No more new sheets.
 
 ## Notes
 
 - Week 1 and Week 6 render as intro/deload weeks (RPE ~7–9, fewer working sets), matching the program.
-- Tapping the rest chip or checking off a set starts a rest countdown (with vibration on finish, where supported).
+- Tapping the rest time or checking off a set starts a rest countdown (with vibration on finish, where supported).
 - Program content © Jeff Nippard — this is a personal tracking tool for your own purchased copy.
