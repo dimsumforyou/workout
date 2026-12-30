@@ -51,7 +51,7 @@ Site updates are separate from data — pushing a new `index.html` to GitHub nev
 The **Today** screen shows the day: calories left, protein, carbs, fat, meals and the next workout. The **Food** screen lists each food.
 
 - **Targets:** tap **Set a target** (later **Change target**) on Today. Each target has a start date, so older days keep their old target.
-- **Add food:** tap **+** in a meal. Tap **+** next to each food you ate, then tap the blue button to add them all. Tap a food's name to change the amount first. Tap **Type it in** for a new food.
+- **Add food:** tap **+** in a meal. Tap **+** next to each food you ate, then tap the orange button to add them all. Tap a food's name to change the amount first. Tap **Type it in** for a new food.
 - **Same as yesterday:** tap **Copy yesterday** in an empty meal, or **Yesterday** on the add page.
 - **Offline:** food is saved on the phone first and sent to the Sheet when there is a connection. The line at the bottom of the Food screen says what is still waiting.
 - **Food is not part of the workout backup.** "Save a workout backup", "Load a workout backup" and "Reset workouts" only touch workouts. Food lives in the Sheet.
@@ -112,7 +112,7 @@ Open a lift on the Train screen and tap **Swap lift**:
 
 ## Dark mode
 
-The app follows the phone's light or dark setting. To keep one look, tap the person icon → **Dark mode** → **On** or **Off**. Each device keeps its own choice.
+The app is dark. To change it, tap the person icon → **Dark mode** → **Off**, or **Same as phone** to follow the phone's setting. Each device keeps its own choice.
 
 ## How data works
 
