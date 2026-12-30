@@ -182,9 +182,6 @@ body.over .top.slab{background:linear-gradient(var(--head) var(--top),var(--slab
 .lift .ok{display:none;width:30px;height:30px;border-radius:var(--r);background:var(--key);color:var(--ink);place-items:center}
 .lift.complete .ok{display:grid}
 .lift.complete .go{display:none}
-.lift.open .lifthead{padding:9px 0 8px}
-.lift.open .nm{font-family:var(--num);font-size:1.95rem;font-weight:800;line-height:.98}
-.lift.open .sb{margin-top:3px}
 .lift.open .go{transform:rotate(180deg)}
 .lift .body{display:none}
 .lift.open .body{display:block}
@@ -202,14 +199,14 @@ button.chip::after{content:'';position:absolute;inset:-7px -3px}
 .last .spark svg{width:52px;height:21px}
 .delta{font-size:.88rem;font-weight:700;color:var(--muted)}
 .delta.up{color:var(--text)}
-.setrow{display:grid;grid-template-columns:32px 1fr 1fr 54px;gap:3px;height:50px;margin-top:6px}
+.setrow{display:grid;grid-template-columns:32px 1fr 1fr 54px;gap:3px;height:48px;margin-top:5px}
 .last+div>.setrow:first-child,.chips+div>.setrow:first-child{margin-top:9px}
 /* each part of a set is its own block, with a gap between the blocks */
 .setrow>*{border-radius:2px;background:var(--tint)}
 .setrow .sn{display:grid;place-items:center;font-size:1rem;font-weight:800;color:var(--muted)}
 .cell{display:flex;align-items:center;min-width:0;padding:0 7px 0 3px;border:2px solid transparent;cursor:text}
 .cell:focus-within{border-color:var(--hot)}
-.cell input{flex:1;width:100%;min-width:0;height:46px;border:none;background:none;text-align:center;font-family:var(--num);font-size:2.4rem;font-weight:900;line-height:1;outline:none}
+.cell input{flex:1;width:100%;min-width:0;height:44px;border:none;background:none;text-align:center;font-size:1.3rem;font-weight:800;line-height:1;outline:none}
 .cell input::placeholder{color:var(--hint);opacity:1}
 .cell span{font-size:.88rem;font-weight:700;color:var(--muted)}
 .setrow .chk{background:var(--off);color:var(--muted);display:grid;place-items:center}
@@ -329,7 +326,7 @@ nav button{position:relative;flex:1;max-width:150px;min-height:48px;display:flex
 nav button.on{color:#FF5D30}
 nav button.on::before{content:'';position:absolute;top:-6px;left:22px;right:22px;height:3px;background:var(--key)}
 nav .i{width:24px;height:24px}
-@media (max-width:350px){.stats b{font-size:2.3rem}.hero .big{font-size:7.6rem}.hero .big.long{font-size:5.8rem}.sum b{font-size:2.4rem}.seg button{font-size:.84rem}.macros .card{padding:10px}.top h1{font-size:2.2rem}.dayline h1,.top .count b{font-size:2.1rem}.setrow{grid-template-columns:24px 1fr 1fr 50px}.cell{padding:0 4px 0 1px}.cell input{font-size:1.85rem}.cell span{font-size:.75rem}.chip{padding:3px 6px}}
+@media (max-width:350px){.stats b{font-size:2.3rem}.hero .big{font-size:7.6rem}.hero .big.long{font-size:5.8rem}.sum b{font-size:2.4rem}.seg button{font-size:.84rem}.macros .card{padding:10px}.top h1{font-size:2.2rem}.dayline h1,.top .count b{font-size:2.1rem}.setrow{grid-template-columns:24px 1fr 1fr 50px}.cell{padding:0 4px 0 1px}.cell input{font-size:1.2rem}.cell span{font-size:.75rem}.chip{padding:3px 6px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
