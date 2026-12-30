@@ -818,9 +818,19 @@ PROGRAM.forEach(b=>{
     });
   });
 });
-Object.keys(S.customSubs).forEach(baseId=>{
-  S.customSubs[baseId].forEach(c=>registerEx(c.id,c.name,EX[baseId]?EX[baseId].m:'Other'));
-});
+/* Run this each time S is replaced (page load, download, import). Without it, a custom
+   exercise from another device has no EX entry and the whole day fails to draw. */
+function registerCustomSubs(){
+  if(!S.slotOverride)S.slotOverride={};
+  if(!S.customSubs)S.customSubs={};
+  Object.keys(S.customSubs).forEach(baseId=>{
+    S.customSubs[baseId].forEach(c=>{
+      registerEx(c.id,c.name,EX[baseId]?EX[baseId].m:'Other');
+      EX[c.id].n=c.name; // it can have a new name from another device
+    });
+  });
+}
+registerCustomSubs();
 
 const lk=(c,w,d,e)=>`${c}.${w}.${d}.${e}`;
 const getLog=(c,w,d,e)=>S.logs[lk(c,w,d,e)];
@@ -1281,7 +1291,7 @@ $('#fileImport').onchange=e=>{
   rd.onload=()=>{ try{
     const d=JSON.parse(rd.result);
     if(!d.logs)throw 0;
-    S=d; touch(); renderAll();
+    S=d; registerCustomSubs(); touch(); renderAll();
     alert('Backup imported.');
   }catch(err){alert('That file could not be read as an Iron Log backup.');}};
   rd.readAsText(f);
@@ -1329,7 +1339,7 @@ const sync={
     const j=await res.json();
     if(j.error)throw new Error(j.error);
     if(j.state&&(j.state.updatedAt||0)>(S.updatedAt||0)){
-      S=j.state; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} mem=S;
+      S=j.state; registerCustomSubs(); try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} mem=S;
       renderAll(); renderSyncUI();
       this.status('on','Downloaded newer data from the sheet.');
     } else {
