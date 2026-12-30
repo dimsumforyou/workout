@@ -110,6 +110,10 @@ Open a lift on the Train screen and tap **Swap lift**:
 - The swap applies to that specific week's session only; other weeks keep showing the default (or whatever you separately picked for them). A "Swapped" tag marks any session where you're off the default, and tapping the original name again resets it.
 - Progress is tracked per-movement, so a substitute builds its own chart in the Progress tab rather than muddying the main lift's history — pick the swapped name from the exercise picker there to see it.
 
+## Dark mode
+
+The app follows the phone's light or dark setting. To keep one look, tap the person icon → **Dark mode** → **On** or **Off**. Each device keeps its own choice.
+
 ## How data works
 
 - Logs save automatically to the browser's local storage on your phone — no backend, nothing leaves your device.
