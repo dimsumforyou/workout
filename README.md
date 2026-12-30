@@ -19,7 +19,7 @@ Makes your logs live across phone + laptop, with the Google Sheet as your person
 4. **Deploy → New deployment → Web app** → Execute as: **Me** · Who has access: **Anyone** → Deploy, authorize, copy the URL ending in `/exec`.
 5. In Iron Log → **Data tab → Cloud sync**: paste the URL and your secret → **Connect**. This just saves your credentials — it doesn't upload or download anything by itself. Two buttons then appear: **Download from sheet** (brings the sheet's data onto this device, only if the sheet's copy is newer) and **Upload to sheet** (sends this device's data to the sheet, overwriting what's there). Use Download first on a new device to check for existing data before Uploading.
 
-From then on: every logged set auto-uploads to the sheet in the background (2.5s debounce), the app auto-downloads on open and whenever you return to the tab, and newest data wins — the Data tab shows "This device's data last changed: X ago" so you can see which way a manual Download/Upload would go. The script manages two tabs automatically: **data** (raw state, chunked across rows to stay under Sheets' 50k-per-cell limit — years of logs are fine; don't hand-edit) and **log** (human-readable mirror: one row per exercise per session with cycle, week, day, sets, top set, and notes — regenerated on every sync).
+From then on: every logged set auto-uploads to the sheet in the background (2.5s debounce), the app auto-downloads on open and whenever you return to the tab, and newest data wins — the Data tab shows "This device's data last changed: X ago" so you can see which way a manual Download/Upload would go. The script manages two workout tabs automatically: **data** (raw state, chunked across rows to stay under Sheets' 50k-per-cell limit — years of logs are fine; don't hand-edit) and **log** (human-readable mirror: one row per exercise per session with cycle, week, day, sets, top set, and notes — regenerated on every sync).
 
 ### If you edit the script later
 
@@ -45,6 +45,30 @@ This keeps the same `/exec` URL, so you don't need to update anything in the app
 - If you ever suspect the secret leaked: change `SECRET` in the script, redeploy (new version), and update it in the app. Old token stops working instantly.
 
 Site updates are separate from data — pushing a new `index.html` to GitHub never touches your logs.
+
+## Food log
+
+The **Food** tab logs calories, protein, carbs and fat for each day.
+
+- **Targets:** tap **Set daily targets**. Each target has a start date, so older days keep their old target.
+- **Add food:** tap **+ Add food** in a meal. Tap **+** next to a saved or recent food to log it at once, or tap its name to change the amount first.
+- **Same as yesterday:** tap **Copy yesterday's meal**.
+- **Offline:** food is saved on the phone first and sent to the Sheet when there is a connection. The line at the bottom of the tab says what is still waiting. The app itself needs a connection to open.
+- **Food is not part of the workout backup.** "Export backup", "Import backup" and "Reset all data" only touch workouts. Food lives in the Sheet.
+
+The script makes these tabs in your Sheet the first time the app asks for food:
+
+| Tab | What is in it |
+|---|---|
+| `food` | One row per item eaten. Deleted items stay, marked `TRUE` in `deleted`. |
+| `my_foods` | Saved foods. To remove one, delete its row here. |
+| `targets` | One row per target change. |
+| `health` | Empty for now (planned, see `NUTRITION_PLAN.md`). |
+| `daily` | Totals per day, made by formulas. Do not type in it. A blank day means nothing was logged. |
+
+You can add your own columns to these tabs, but do not rename the existing ones.
+
+**Updating from an older version:** put the new `Code.gs` in your script (keep your own `SECRET`) and deploy a **new version** *before* you use the new app. Until then the Food tab keeps food on the phone and tells you the Sheet has the old script.
 
 ## Swapping an exercise (machine taken, equipment broken, etc.)
 
