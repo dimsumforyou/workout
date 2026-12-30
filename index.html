@@ -1495,7 +1495,7 @@ function renderFood(){
     const card=el('div','fmeal',`<div class="fmealHead">${label}<span>${list.length?n0(sumOf(list,'kcal'))+' cal':''}</span></div>`);
     list.forEach(f=>{
       const u=FD.unsent.food[f.id];
-      const b=el('button','fitem',`<div class="tx"><div class="nm">${esc(f.name)}</div><div class="sb">${subLine(f)}</div>${u&&u.err?`<div class="sb bad">The Sheet refused this: ${esc(u.err)}. Tap to fix it.</div>`:''}</div><div class="kc">${n0(f.kcal||0)}</div>`);
+      const b=el('button','fitem',`<div class="tx"><div class="nm">${esc(f.name)}</div><div class="sb">${subLine(f)}</div>${f.confidence==='low'?'<div class="sb bad">AI guess. Tap to check it.</div>':''}${u&&u.err?`<div class="sb bad">The Sheet refused this: ${esc(u.err)}. Tap to fix it.</div>`:''}</div><div class="kc">${n0(f.kcal||0)}</div>`);
       b.onclick=()=>openFoodForm({edit:f});
       card.appendChild(b);
     });
@@ -1645,6 +1645,7 @@ function openFoodForm({edit,base,my,meal}){
       if(!out.name)throw new Error('Type a name.');
       readFields(form,['amount','grams',...NUTR],out);
       if(out.kcal==null)throw new Error('Type the calories.');
+      out.confidence='high'; // the user looked at the numbers
     }catch(err){ msg.textContent=err.message; msg.scrollIntoView({block:'nearest'}); return; }
     putFood(out);
     if(inp('keep').checked){
