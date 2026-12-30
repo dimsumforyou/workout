@@ -55,6 +55,29 @@ const TEXT_MAX = 500;
 
 const DAY_NAMES = { u1: 'Upper #1', l1: 'Lower #1', u2: 'Upper #2', l2: 'Lower #2', ax: 'Arms & Weak Points' };
 
+/**
+ * A second key, for AI agents (see FOOD_AGENTS.md). It can add food, delete food that an AI
+ * added, and read food and targets. It cannot see or change workouts.
+ * To make a key: pick newFoodKey in the toolbar, click Run, and copy the key from the log.
+ * Run it again to replace the key. The old key stops working at once.
+ */
+const AGENT_ACTIONS = ['food.add', 'food.delete'];
+const AGENT_LIMIT = 'this key can only be used for food: food.add, food.delete, or a GET with action=nutrition';
+
+function newFoodKey() {
+  const key = 'food_' + (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  PropertiesService.getScriptProperties().setProperty('FOOD_KEY', key);
+  console.log('Your new food key: ' + key);
+}
+
+/** 'app' for the main secret, 'agent' for the food key, '' for anything else. */
+function whoIs(token) {
+  if (typeof token !== 'string' || !token) return '';
+  if (token === SECRET) return 'app';
+  const key = PropertiesService.getScriptProperties().getProperty('FOOD_KEY');
+  return key && token === key ? 'agent' : '';
+}
+
 function doGet(e) {
   return respond(handleGet(e));
 }
@@ -69,9 +92,10 @@ function respond(obj) {
 }
 
 function handleGet(e) {
-  const token = (e && e.parameter && e.parameter.token) || '';
-  if (token !== SECRET) return { error: 'bad token' };
+  const who = whoIs((e && e.parameter && e.parameter.token) || '');
+  if (!who) return { error: 'bad token' };
   const action = e.parameter.action;
+  if (who === 'agent' && action !== 'nutrition') return { error: AGENT_LIMIT };
   try {
     if (action === 'nutrition') return getNutrition(e.parameter.from, e.parameter.to);
     if (action) return { error: 'unknown action' };
@@ -88,7 +112,9 @@ function handlePost(e) {
   } catch (err) {
     return { error: 'bad request body' };
   }
-  if (!body || body.token !== SECRET) return { error: 'bad token' };
+  const who = body ? whoIs(body.token) : '';
+  if (!who) return { error: 'bad token' };
+  if (who === 'agent' && AGENT_ACTIONS.indexOf(body.action) < 0) return { error: AGENT_LIMIT };
   // Without this check, a request with no workout data would empty the data tab.
   if (!body.action && !body.state) return { error: 'no workout data sent' };
 
@@ -99,7 +125,7 @@ function handlePost(e) {
     return { error: 'server busy, try again' };
   }
   try {
-    if (body.action) return handleAction(body);
+    if (body.action) return handleAction(body, who);
     writeState(body.state);
     rebuildLog(body.state);
     return { ok: true };
@@ -180,17 +206,20 @@ function rebuildLog(state) {
 /* ---------------- food, saved foods, targets ---------------- */
 
 /** Runs inside the script lock (see handlePost). */
-function handleAction(body) {
-  const items = Array.isArray(body.items) ? body.items : [body.item];
+function handleAction(body, who) {
+  const items = body.action === 'health.upsert' ? healthItems(body)
+    : Array.isArray(body.items) ? body.items : [body.item];
   if (items.length > 200) return { error: 'too many items in one request' };
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   ensureTabs(ss);
   let result;
   switch (body.action) {
     case 'food.upsert': result = upsertRows(ss, 'food', items, cleanFood); break;
-    case 'food.delete': result = deleteFood(ss, items); break;
+    case 'food.add': result = addFood(ss, items); break;
+    case 'food.delete': result = deleteFood(ss, items, who === 'agent'); break;
     case 'myfoods.upsert': result = upsertRows(ss, 'my_foods', items, cleanMyFood); break;
     case 'targets.set': result = upsertRows(ss, 'targets', items, cleanTarget); break;
+    case 'health.upsert': result = upsertHealth(ss, items); break;
     default: return { error: 'unknown action' };
   }
   SpreadsheetApp.flush(); // finish the write before the lock opens
@@ -399,13 +428,128 @@ function upsertRows(ss, name, items, clean) {
   return { ok: true, saved: saved, rejected: rejected };
 }
 
+function isAi(source) {
+  return String(source).indexOf('ai_') === 0;
+}
+
+/**
+ * Adds food from an AI agent. It fills in what an agent often leaves out, and it never changes
+ * a row that is there already, so a retry with the same id is safe and the user's edits stay.
+ */
+function addFood(ss, items) {
+  const tz = ss.getSpreadsheetTimeZone(), now = new Date();
+  const today = Utilities.formatDate(now, tz, 'yyyy-MM-dd'), clock = Utilities.formatDate(now, tz, 'HH:mm');
+  const there = {};
+  readTab(ss, 'food').rows.forEach(r => { if (r.id) there[r.id] = r; });
+  const has = id => Object.prototype.hasOwnProperty.call(there, id);
+  const fresh = items.filter(x => !(x && has(x.id)));
+  const result = upsertRows(ss, 'food', fresh, x => {
+    if (!x.id) throw new Error('id is missing: make a new one for each food, and send the same one if you retry');
+    const date = x.date || today, time = x.time || (date === today ? clock : '');
+    const source = x.source || 'ai_estimate';
+    if (!isAi(source)) throw new Error('source must be ai_label, ai_package or ai_estimate');
+    return cleanFood(Object.assign({}, x, {
+      date: date, time: time, meal: x.meal || mealAt(time), source: source,
+      confidence: x.confidence || (source === 'ai_estimate' ? 'low' : 'medium'), updated_at: now.toISOString()
+    }));
+  });
+  result.already_there = items.filter(x => x && has(x.id)).map(x => x.id);
+  SpreadsheetApp.flush();
+  const days = {};
+  readTab(ss, 'food').rows.forEach(r => {
+    if (isTrue(r.deleted) || !items.some(x => x && x.id === r.id)) return;
+    days[r.date] = true;
+  });
+  result.day_totals = Object.keys(days).sort().map(d => dayTotal(ss, d)); // so the agent can say what is left
+  return result;
+}
+
+function mealAt(time) {
+  if (!time) return 'snack';
+  if (time >= '04:00' && time < '11:00') return 'breakfast';
+  if (time >= '11:00' && time < '15:00') return 'lunch';
+  if (time >= '17:00' && time < '22:00') return 'dinner';
+  return 'snack';
+}
+
+function dayTotal(ss, date) {
+  const cols = ['kcal', 'protein_g', 'carbs_g', 'fat_g'];
+  const food = readTab(ss, 'food').rows.filter(r => r.date === date && !isTrue(r.deleted));
+  const target = readTab(ss, 'targets').rows.filter(r => isDate(r.start_date) && r.start_date <= date)
+    .sort((a, b) => (a.start_date < b.start_date ? 1 : -1))[0];
+  const out = { date: date, eaten: {}, target: null };
+  cols.forEach(c => { out.eaten[c] = Math.round(food.reduce((sum, r) => sum + (r[c] || 0), 0) * 10) / 10; });
+  if (target) { out.target = {}; cols.forEach(c => { out.target[c] = target[c]; }); }
+  return out;
+}
+
+/** The health numbers the Sheet accepts: the usual unit and the values that make sense. */
+const HEALTH = {
+  weight: { unit: 'lb', min: 1, max: 1500 },
+  steps: { unit: 'count', min: 0, max: 200000 },
+  active_energy: { unit: 'kcal', min: 0, max: 20000 },
+  resting_hr: { unit: 'bpm', min: 20, max: 250 },
+  sleep_hours: { unit: 'h', min: 0, max: 24 }
+};
+
+/**
+ * An iPhone Shortcut makes text more easily than lists, so "text" can hold one item per line:
+ *   weight|2027-01-04|154.2|lb
+ */
+function healthItems(body) {
+  if (typeof body.text !== 'string') return Array.isArray(body.items) ? body.items : [body.item];
+  return body.text.split(/\r?\n/).filter(line => line.trim()).map(line => {
+    const p = line.split('|').map(v => v.trim());
+    return { metric: p[0], date: p[1], value: p[2], unit: p[3] };
+  });
+}
+
+/** One row per day and metric. A new send replaces the old value. */
+function upsertHealth(ss, items) {
+  const tab = readTab(ss, 'health');
+  const at = {}, saved = [], rejected = [], rows = {};
+  tab.rows.forEach((r, i) => { at[r.date + '|' + r.metric] = i; });
+  items.forEach(item => {
+    const x = item || {}, id = (x.metric || '') + ' ' + (x.date || '');
+    try {
+      const metric = String(x.metric || '').toLowerCase();
+      if (!Object.prototype.hasOwnProperty.call(HEALTH, metric)) throw new Error('unknown metric');
+      if (!isDate(x.date)) throw new Error('bad date');
+      const rule = HEALTH[metric];
+      const raw = String(x.value === null || x.value === undefined ? '' : x.value).replace(/,(?=\d{3}(\D|$))/g, '');
+      const m = /^\s*(\d+(?:\.\d+)?)/.exec(raw); // "154.2 lb" is fine
+      if (!m || +m[1] < rule.min || +m[1] > rule.max) throw new Error('bad value');
+      // A repeated day in one send: the last line counts.
+      rows[x.date + '|' + metric] = {
+        date: x.date, metric: metric, value: Math.round(+m[1] * 100) / 100,
+        unit: text(x.unit, 'unit') || rule.unit, source: text(x.source, 'source') || 'apple_health',
+        updated_at: new Date().toISOString()
+      };
+      saved.push(id);
+    } catch (err) {
+      rejected.push({ id: id, error: err.message });
+    }
+  });
+  const added = [];
+  Object.keys(rows).forEach(k => {
+    if (Object.prototype.hasOwnProperty.call(at, k)) writeRows(tab.sh, 'health', tab.head, at[k] + 2, [rows[k]]);
+    else added.push(rows[k]);
+  });
+  if (added.length) writeRows(tab.sh, 'health', tab.head, tab.rows.length + 2, added);
+  return { ok: true, saved: saved, rejected: rejected };
+}
+
 /** Marks rows as deleted. The rows stay in the Sheet. */
-function deleteFood(ss, items) {
+function deleteFood(ss, items, onlyAi) {
   const tab = readTab(ss, 'food');
   const saved = [], rejected = [];
   items.forEach(item => {
     const id = item && item.id;
     if (!isId(id)) { rejected.push({ id: String(id || ''), error: 'bad id' }); return; }
+    if (onlyAi && tab.rows.some(r => r.id === id && !isAi(r.source))) {
+      rejected.push({ id: id, error: 'the user typed this food, so only the app can delete it' });
+      return;
+    }
     const when = isStamp(item.updated_at) ? item.updated_at : new Date().toISOString();
     tab.rows.forEach((r, i) => {
       if (r.id !== id || isTrue(r.deleted) || isNewer(r.updated_at, when)) return;

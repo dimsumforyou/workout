@@ -70,6 +70,28 @@ You can add your own columns to these tabs, but do not rename the existing ones.
 
 **Updating from an older version:** put the new `Code.gs` in your script (keep your own `SECRET`) and deploy a **new version** *before* you use the new app. Until then the Food tab keeps food on the phone and tells you the Sheet has the old script.
 
+## Let an AI log food for you
+
+Any AI agent that can call a web API can add food. It gets its own key, which works for food only. It cannot see or change workouts.
+
+1. In Apps Script, pick `newFoodKey` in the toolbar and click **Run**. Copy the key from the **Execution log**.
+2. Give the agent this guide: `https://raw.githubusercontent.com/dimsumforyou/workout/main/FOOD_AGENTS.md`
+3. Give it your `/exec` URL and the food key through its secure credential prompt, not in the chat.
+
+To stop an agent, run `newFoodKey` again. The old key stops working at once. You do not need to redeploy.
+
+## Apple Health (iPhone Shortcut)
+
+A web page cannot read Apple Health, but a Shortcut can send it. The Shortcut sends a POST to your `/exec` URL with this JSON, and the script keeps one row per day and metric in the `health` tab:
+
+| Key | Value |
+|---|---|
+| `token` | your secret |
+| `action` | `health.upsert` |
+| `text` | one line per value: `metric\|YYYY-MM-DD\|value\|unit`, for example `weight\|2027-01-04\|154.2\|lb` |
+
+Metrics: `weight`, `steps`, `active_energy`, `resting_hr`, `sleep_hours`. Send the last 7 days each time: a new value replaces the old one, so missed days fill in. Do not share the Shortcut, because your secret is in it.
+
 ## Swapping an exercise (machine taken, equipment broken, etc.)
 
 Tap any exercise title in the Train tab — it expands a swap panel right under it:
