@@ -170,6 +170,70 @@ table.wu td:first-child{font-family:var(--disp);font-weight:600;color:var(--bone
 .act.gold{border-color:var(--accent-soft);background:linear-gradient(90deg,var(--accent-dim),transparent 40%)}
 .act.gold .t{color:var(--accent)}
 
+/* ---------- food tab ---------- */
+.fdate{display:flex;align-items:center;gap:8px;padding:12px 16px 8px}
+.fnav{width:44px;height:44px;border-radius:var(--rs);background:var(--panel);border:1px solid var(--line);font-size:1.2rem;color:var(--steel)}
+.fday{flex:1;height:44px;position:relative;display:flex;align-items:center;justify-content:center;border-radius:var(--rs);background:var(--panel);border:1px solid var(--line);font-family:var(--disp);font-weight:600;font-size:.95rem;letter-spacing:.04em;text-transform:uppercase}
+.fday input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:1rem}
+.fsum{margin:4px 16px 12px;padding:16px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line)}
+.fsumTop{display:flex;align-items:center;gap:16px}
+.fsum .big{font-family:var(--mono);font-weight:600;font-size:2rem;line-height:1}
+.fsum .big.over{color:var(--warn)}
+.fsum .cap{font-family:var(--disp);font-weight:600;font-size:.7rem;letter-spacing:.08em;color:var(--steel);text-transform:uppercase;margin-top:5px}
+.fsum .eq{font-family:var(--mono);font-size:.74rem;color:var(--steel);margin-top:8px}
+.fsum .ring{width:64px;height:64px}
+.fbars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.fbar .k{font-family:var(--disp);font-weight:600;font-size:.66rem;letter-spacing:.06em;color:var(--steel);text-transform:uppercase}
+.fbar .v{font-family:var(--mono);font-weight:600;font-size:.84rem;margin-top:3px;white-space:nowrap}
+.fbar .v i{font-style:normal;font-weight:500;color:var(--steel);font-size:.72rem}
+.fbar .tr{height:5px;border-radius:var(--rf);background:var(--chip);margin-top:6px;overflow:hidden}
+.fbar .tr b{display:block;height:100%;border-radius:var(--rf);background:var(--accent)}
+.fsumFoot{margin-top:14px}
+.fmeals{padding:0 16px;display:flex;flex-direction:column;gap:12px}
+.fmeal{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.fmealHead{display:flex;align-items:baseline;justify-content:space-between;padding:14px 14px 10px;font-family:var(--disp);font-weight:600;font-size:1rem;letter-spacing:.02em;text-transform:uppercase}
+.fmealHead span{font-family:var(--mono);font-size:.88rem;color:var(--steel);text-transform:none;letter-spacing:0}
+.fitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 14px;border-top:1px solid var(--line)}
+.fitem .tx{flex:1;min-width:0}
+.fitem .nm{font-weight:600;font-size:.95rem;line-height:1.25;overflow-wrap:anywhere}
+.fitem .sb{font-size:.74rem;color:var(--steel);margin-top:2px;overflow-wrap:anywhere}
+.fitem .sb.bad{color:var(--warn)}
+.fitem .kc{font-family:var(--mono);font-weight:600;font-size:.95rem}
+.fmealFoot{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--line)}
+.fmealFoot .mini:first-child{color:var(--accent);border-color:var(--accent-soft)}
+.fsync{padding:16px;text-align:center;font-size:.76rem;color:var(--steel);line-height:1.5}
+.fsync.bad{color:var(--warn)}
+
+.modal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.modalBox{width:100%;max-width:640px;max-height:calc(100% - env(safe-area-inset-top) - 24px);background:var(--ink);border:1px solid var(--line);border-bottom:none;border-radius:var(--rl) var(--rl) 0 0;display:flex;flex-direction:column}
+.modalHead{display:flex;align-items:center;gap:10px;padding:10px 8px 10px 16px;border-bottom:1px solid var(--line)}
+.modalHead h2{flex:1;font-family:var(--disp);font-weight:600;font-size:1.05rem;letter-spacing:.02em;text-transform:uppercase}
+.modalHead button{width:44px;height:44px;font-size:1.1rem;color:var(--steel)}
+.modalBody{overflow-y:auto;padding:14px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:.74rem;color:var(--steel)}
+.fld input,.fld select,.fsearch{width:100%;min-width:0;height:46px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--rs);padding:0 11px;color:var(--bone);font-family:var(--body);font-weight:500;font-size:1rem;outline:none;appearance:none;-webkit-appearance:none;color-scheme:dark}
+.fld select{padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23969CA3' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.fld input[inputmode=decimal]{font-family:var(--mono);font-weight:600}
+.fld input:focus,.fld select:focus,.fsearch:focus{border-color:var(--accent)}
+.fcheck{display:flex;align-items:center;gap:10px;min-height:32px;font-size:.88rem;color:var(--bone)}
+.fcheck input{width:20px;height:20px;accent-color:var(--accent)}
+.fmsg{font-size:.82rem;color:var(--warn);line-height:1.4}
+.fmsg:empty{display:none}
+.fhint{font-size:.76rem;color:var(--steel);line-height:1.5}
+.fmodalBtns{display:flex;gap:8px}
+.fmodalBtns .sBtn{min-height:46px}
+.flabel{font-family:var(--disp);font-weight:600;font-size:.72rem;letter-spacing:.06em;color:var(--steel);text-transform:uppercase;margin-top:4px}
+.flist{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.frow{display:flex;align-items:center;border-top:1px solid var(--line)}
+.frow:first-child,.flist>.fitem:first-child{border-top:none}
+.frow .fitem{border-top:none;flex:1;min-width:0}
+.fplus{flex:none;width:44px;height:44px;margin-right:8px;border-radius:var(--rs);border:1px solid var(--accent-soft);background:var(--accent-dim);color:var(--accent);font-size:1.3rem;line-height:1}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:80;background:var(--bone);color:var(--ink);border-radius:var(--rs);padding:12px 16px;font-weight:600;font-size:.88rem;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+
 /* ---------- bottom nav ---------- */
 nav{position:fixed;left:0;right:0;bottom:0;background:rgba(10,11,12,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:50}
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--dim);font-family:var(--disp);font-weight:600;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase}
@@ -225,6 +289,18 @@ nav svg{width:22px;height:22px}
   <div style="height:24px"></div>
 </div>
 
+<!-- FOOD -->
+<div class="view" id="view-food">
+  <div class="fdate">
+    <button class="fnav" id="fPrev" aria-label="Previous day">‹</button>
+    <div class="fday"><span id="fDayLabel"></span><input type="date" id="fDayPick" aria-label="Pick a day"></div>
+    <button class="fnav" id="fNext" aria-label="Next day">›</button>
+  </div>
+  <div class="fsum" id="fSum"></div>
+  <div class="fmeals" id="fMeals"></div>
+  <div class="fsync" id="fSync" role="status"></div>
+</div>
+
 <!-- PROGRESS -->
 <div class="view" id="view-progress">
   <div class="padx">
@@ -263,7 +339,7 @@ nav svg{width:22px;height:22px}
     <input type="file" id="fileImport" accept="application/json" style="display:none">
     <button class="act warn" id="btnReset">
       <div class="t">Reset all data</div>
-      <div class="d">Wipes every logged set and reloads the original seed data from the Google Sheet import. Cannot be undone.</div>
+      <div class="d">Wipes every logged set and reloads the original seed data from the Google Sheet import. Food and targets are kept. Cannot be undone.</div>
     </button>
   </div>
 
@@ -305,8 +381,17 @@ nav svg{width:22px;height:22px}
 
 <div id="timer"><div class="t" id="timerT">0:00</div><div class="lbl" id="timerL">Rest</div><button id="timerSkip">Skip</button><div class="bar" id="timerBar"></div></div>
 
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modalBox">
+    <div class="modalHead"><h2 id="modalTitle"></h2><button id="modalClose" aria-label="Close">✕</button></div>
+    <div class="modalBody" id="modalBody"></div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
 <nav>
   <button class="on" data-v="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>Train</button>
+  <button data-v="food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21v-7M17 14c-2 0-3-2.5-3-5.5S15.3 3 17 3v11z"/></svg>Food</button>
   <button data-v="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20V12M10 20V7M15 20v-9M20 20V4"/></svg>Progress</button>
   <button data-v="program"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13a3 3 0 013 3v13H7a3 3 0 01-3-3V4zM4 16h13"/></svg>Program</button>
   <button data-v="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Data</button>
@@ -733,9 +818,19 @@ PROGRAM.forEach(b=>{
     });
   });
 });
-Object.keys(S.customSubs).forEach(baseId=>{
-  S.customSubs[baseId].forEach(c=>registerEx(c.id,c.name,EX[baseId]?EX[baseId].m:'Other'));
-});
+/* Run this each time S is replaced (page load, download, import). Without it, a custom
+   exercise from another device has no EX entry and the whole day fails to draw. */
+function registerCustomSubs(){
+  if(!S.slotOverride)S.slotOverride={};
+  if(!S.customSubs)S.customSubs={};
+  Object.keys(S.customSubs).forEach(baseId=>{
+    S.customSubs[baseId].forEach(c=>{
+      registerEx(c.id,c.name,EX[baseId]?EX[baseId].m:'Other');
+      EX[c.id].n=c.name; // it can have a new name from another device
+    });
+  });
+}
+registerCustomSubs();
 
 const lk=(c,w,d,e)=>`${c}.${w}.${d}.${e}`;
 const getLog=(c,w,d,e)=>S.logs[lk(c,w,d,e)];
@@ -1196,13 +1291,13 @@ $('#fileImport').onchange=e=>{
   rd.onload=()=>{ try{
     const d=JSON.parse(rd.result);
     if(!d.logs)throw 0;
-    S=d; touch(); renderAll();
+    S=d; registerCustomSubs(); touch(); renderAll();
     alert('Backup imported.');
   }catch(err){alert('That file could not be read as an Iron Log backup.');}};
   rd.readAsText(f);
 };
 $('#btnReset').onclick=()=>{
-  if(confirm('Wipe everything and reload the original spreadsheet data?')){S=seedState();touch();renderAll();}
+  if(confirm('Wipe all workout logs and reload the original spreadsheet data? Food and targets are kept.')){S=seedState();touch();renderAll();}
 };
 $('#btnNewCycle').onclick=()=>{
   if(confirm(`Start Cycle ${S.cycle+1}? Week resets to 1; all Cycle ${S.cycle} logs stay in your history and charts.`)){
@@ -1221,6 +1316,7 @@ document.querySelectorAll('nav button').forEach(b=>{
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
     $('#view-'+b.dataset.v).classList.add('on');
     if(b.dataset.v==='progress')renderProgress();
+    if(b.dataset.v==='food'){renderFood();syncFood(true);}
     if(b.dataset.v==='data')renderSyncUI();
     window.scrollTo(0,0);
   };
@@ -1243,7 +1339,7 @@ const sync={
     const j=await res.json();
     if(j.error)throw new Error(j.error);
     if(j.state&&(j.state.updatedAt||0)>(S.updatedAt||0)){
-      S=j.state; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} mem=S;
+      S=j.state; registerCustomSubs(); try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} mem=S;
       renderAll(); renderSyncUI();
       this.status('on','Downloaded newer data from the sheet.');
     } else {
@@ -1291,6 +1387,406 @@ $('#btnSyncOff').onclick=()=>{ sync.setCfg(null); renderSyncUI(); sync.status('o
 renderSyncUI();
 if(sync.cfg()){ sync.pull().catch(e=>sync.status('err',e.message)); }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&sync.cfg()){ sync.pull().catch(()=>{}); renderSyncUI(); } });
+
+/* ---------------- FOOD ----------------
+   Food lives apart from S on purpose. S is replaced whole on every sync, so a
+   meal kept in S could be erased by an older copy. Here each item has its own ID
+   and its own row in the Sheet.
+   FD.unsent lists what the Sheet does not have yet. An entry is removed only after
+   the Sheet confirms it, so nothing is lost offline, and a repeat send is safe. */
+const FOOD_KEY='ironlog.food.v1';
+const MEALS=[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snack','Snacks']];
+const NUTR=['kcal','protein_g','carbs_g','fat_g','sat_fat_g','fiber_g','sugar_g','sodium_mg'];
+/* same limits as NUMBER_MAX in Code.gs */
+const FOOD_MAX={amount:100000,grams:20000,kcal:10000,protein_g:2000,carbs_g:2000,fat_g:2000,sat_fat_g:2000,fiber_g:1000,sugar_g:2000,sodium_mg:100000,goal_weight:1500};
+const FIELD_NAME={amount:'Amount',grams:'Weight',kcal:'Calories',protein_g:'Protein',carbs_g:'Carbs',fat_g:'Fat',sat_fat_g:'Saturated fat',fiber_g:'Fiber',sugar_g:'Sugar',sodium_mg:'Sodium',goal_weight:'Goal weight'};
+
+const blankFood=()=>({food:{},my:{},targets:{},unsent:{food:{},my:{},targets:{}},rev:0});
+function loadFood(){
+  try{
+    const d=JSON.parse(localStorage.getItem(FOOD_KEY));
+    if(d&&d.food&&d.my&&d.targets&&d.unsent)return d;
+  }catch(e){}
+  return blankFood();
+}
+let FD=loadFood(), foodSaveFailed=false;
+function saveFood(){
+  try{localStorage.setItem(FOOD_KEY,JSON.stringify(FD));foodSaveFailed=false;}
+  catch(e){foodSaveFailed=true;}
+}
+/* another tab of the app changed the food data: use its copy */
+window.addEventListener('storage',e=>{ if(e.key===FOOD_KEY){FD=loadFood();renderFood();} });
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isoDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>isoDay(new Date());
+const dayDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+const addDays=(s,n)=>{const d=dayDate(s);d.setDate(d.getDate()+n);return isoDay(d);};
+const nowTime=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
+const newId=p=>p+Date.now().toString(36)+[...crypto.getRandomValues(new Uint8Array(6))].map(b=>b.toString(36).padStart(2,'0')).join('');
+const n0=v=>Math.round(v).toLocaleString('en-US');
+const n1=v=>v==null?'?':String(Math.round(v*10)/10);
+function dayLabel(s){
+  const diff=Math.round((dayDate(s)-dayDate(today()))/864e5);
+  if(diff===0)return 'Today'; if(diff===-1)return 'Yesterday'; if(diff===1)return 'Tomorrow';
+  return dayDate(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',...(s.slice(0,4)===today().slice(0,4)?{}:{year:'numeric'})});
+}
+
+let fDay=today(), fToday=today();
+
+const foodOn=day=>Object.values(FD.food).filter(f=>f.date===day)
+  .sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')||(a.id<b.id?-1:1));
+const sumOf=(items,k)=>items.reduce((t,f)=>t+(f[k]||0),0);
+/* the newest target that has started by that day, so old days keep their old target */
+function targetOn(day){
+  const d=Object.keys(FD.targets).filter(s=>s<=day).sort().pop();
+  return d?FD.targets[d]:null;
+}
+
+/* ---- changes: save on this device first, then send ---- */
+function mark(kind,id,op){ FD.unsent[kind][id]={op,rev:++FD.rev,at:new Date().toISOString()}; }
+function commitFood(){ saveFood(); renderFood(); queueFoodSync(); }
+function putFood(item){ item.updated_at=new Date().toISOString(); FD.food[item.id]=item; mark('food',item.id,'upsert'); }
+function dropFood(id){ delete FD.food[id]; mark('food',id,'delete'); }
+function putMy(m){ FD.my[m.id]=m; mark('my',m.id,'upsert'); }
+function putTarget(t){ FD.targets[t.start_date]=t; mark('targets',t.start_date,'upsert'); }
+
+/* ---- the day screen ---- */
+function subLine(f){
+  const amt=f.amount!=null?`${n1(f.amount)}${f.unit?' '+f.unit:''}`:'';
+  return [f.brand,amt,`P ${n1(f.protein_g)} · C ${n1(f.carbs_g)} · F ${n1(f.fat_g)}`].filter(Boolean).map(esc).join(' · ');
+}
+/* A food with no number is "not known", not zero, so say how many are missing. */
+function satLine(items){
+  const gaps=items.filter(f=>f.sat_fat_g==null).length;
+  if(gaps===items.length)return 'not filled in';
+  return n1(sumOf(items,'sat_fat_g'))+' g'+(gaps?` + ${gaps} food${gaps===1?'':'s'} not filled in`:'');
+}
+function renderFood(){
+  $('#fDayLabel').textContent=dayLabel(fDay);
+  $('#fDayPick').value=fDay;
+  const items=foodOn(fDay), t=targetOn(fDay), eaten=sumOf(items,'kcal');
+
+  const R=27,C=2*Math.PI*R,pct=t?Math.min(1,eaten/t.kcal):0,left=t?t.kcal-eaten:0;
+  const next=Object.keys(FD.targets).filter(s=>s>fDay).sort()[0];
+  $('#fSum').innerHTML=`
+    <div class="fsumTop">
+      <div>
+        ${t?`<div class="big${left<0?' over':''}">${n0(Math.abs(left))}</div>
+        <div class="cap">Calories ${left<0?'over':'left'}</div>
+        <div class="eq">${n0(t.kcal)} target − ${n0(eaten)} eaten</div>`
+        :`<div class="big">${n0(eaten)}</div>
+        <div class="cap">Calories eaten</div>
+        <div class="eq">${next?`Your target starts ${esc(dayLabel(next))}.`:'No daily target yet.'}</div>`}
+      </div>
+      ${t?`<div class="ring"><svg width="64" height="64"><circle cx="32" cy="32" r="${R}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="32" cy="32" r="${R}" fill="none" stroke="var(${left<0?'--warn':'--accent'})" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"${pct?'':' opacity="0"'}/></svg><b>${Math.round(eaten/t.kcal*100)}%</b></div>`:''}
+    </div>
+    <div class="fbars">${[['Protein','protein_g'],['Carbs','carbs_g'],['Fat','fat_g']].map(([k,f])=>{
+      const v=sumOf(items,f),goal=t&&t[f];
+      return `<div class="fbar"><div class="k">${k}</div><div class="v">${n0(v)}<i>${goal?` / ${n0(goal)}`:''} g</i></div><div class="tr"><b style="width:${goal?Math.min(100,v/goal*100):0}%"></b></div></div>`;
+    }).join('')}</div>
+    ${items.length?`<div class="eq">Saturated fat ${satLine(items)}</div>`:''}
+    <div class="fsumFoot"><button class="mini" data-targets>${Object.keys(FD.targets).length?'Change targets':'Set daily targets'}</button></div>`;
+  $('#fSum [data-targets]').onclick=()=>openTargets();
+
+  const wrap=$('#fMeals'); wrap.innerHTML='';
+  MEALS.forEach(([meal,label])=>{
+    const list=items.filter(f=>f.meal===meal), prev=foodOn(addDays(fDay,-1)).filter(f=>f.meal===meal);
+    const card=el('div','fmeal',`<div class="fmealHead">${label}<span>${list.length?n0(sumOf(list,'kcal'))+' cal':''}</span></div>`);
+    list.forEach(f=>{
+      const u=FD.unsent.food[f.id];
+      const b=el('button','fitem',`<div class="tx"><div class="nm">${esc(f.name)}</div><div class="sb">${subLine(f)}</div>${u&&u.err?`<div class="sb bad">The Sheet refused this: ${esc(u.err)}. Tap to fix it.</div>`:''}</div><div class="kc">${n0(f.kcal||0)}</div>`);
+      b.onclick=()=>openFoodForm({edit:f});
+      card.appendChild(b);
+    });
+    const foot=el('div','fmealFoot');
+    const add=el('button','mini','+ Add food'); add.onclick=()=>openPicker(meal); foot.appendChild(add);
+    if(prev.length){
+      const cp=el('button','mini',fDay===today()?"Copy yesterday's meal":"Copy the day before");
+      cp.onclick=()=>{
+        if(list.length&&!confirm(`${label} already has food on this day. Add the copied food too?`))return;
+        prev.forEach(f=>putFood({...f,id:newId('f'),date:fDay}));
+        commitFood(); toast(`Copied ${prev.length} food${prev.length===1?'':'s'} to ${label}`);
+      };
+      foot.appendChild(cp);
+    }
+    card.appendChild(foot); wrap.appendChild(card);
+  });
+  renderFoodSync();
+}
+function goDay(d){ if(!d)return; fDay=d; renderFood(); if(foodRange&&(d<=foodRange[0]||d>=foodRange[1]))syncFood(true); }
+$('#fPrev').onclick=()=>goDay(addDays(fDay,-1));
+$('#fNext').onclick=()=>goDay(addDays(fDay,1));
+$('#fDayPick').onchange=e=>goDay(e.target.value);
+$('#fDayPick').onclick=e=>{ try{e.target.showPicker();}catch(err){} };
+
+/* ---- pop-up panel ---- */
+function openModal(title,html){
+  $('#modalTitle').textContent=title; $('#modalBody').innerHTML=html; $('#modalBody').scrollTop=0;
+  $('#modal').classList.add('on'); document.body.style.overflow='hidden';
+}
+function closeModal(){ $('#modal').classList.remove('on'); $('#modalBody').innerHTML=''; document.body.style.overflow=''; }
+$('#modalClose').onclick=closeModal;
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#modal').classList.contains('on'))closeModal(); });
+let toastT=null;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2200); }
+
+/* ---- add food: saved, recent, or new ---- */
+const foodName=f=>(f.name+'|'+(f.brand||'')).trim().toLowerCase();
+const fromMy=m=>({name:m.name,brand:m.brand,amount:m.serving_amount,unit:m.serving_unit,grams:m.serving_grams,source:m.source,...Object.fromEntries(NUTR.map(k=>[k,m[k]]))});
+function recentFoods(){
+  const seen=new Set(Object.values(FD.my).map(foodName)), out=[];
+  Object.values(FD.food).sort((a,b)=>(b.updated_at||'').localeCompare(a.updated_at||'')).forEach(f=>{
+    const k=foodName(f); if(seen.has(k))return; seen.add(k); out.push(f);
+  });
+  return out.slice(0,40);
+}
+function newEntry(base,meal){
+  const f={id:newId('f'),date:fDay,time:fDay===today()?nowTime():'',meal,name:base.name,brand:base.brand||'',amount:base.amount??null,unit:base.unit||'',grams:base.grams??null,
+    source:base.source||'manual',source_id:base.source_id||'',confidence:base.confidence||'high',notes:''};
+  NUTR.forEach(k=>{f[k]=base[k]??null;});
+  return f;
+}
+function markUsed(m){ putMy({...m,last_used:new Date().toISOString()}); }
+function openPicker(meal){
+  const label=MEALS.find(m=>m[0]===meal)[1];
+  openModal('Add to '+label,`
+    <button class="sBtn gold" data-new style="min-height:46px;flex:none">+ New food</button>
+    <input class="fsearch" type="search" placeholder="Find a saved or recent food" aria-label="Find a saved or recent food" data-find>
+    <div data-lists style="display:flex;flex-direction:column;gap:12px"></div>`);
+  const body=$('#modalBody');
+  body.querySelector('[data-new]').onclick=()=>openFoodForm({meal});
+  const draw=()=>{
+    const q=body.querySelector('[data-find]').value.trim().toLowerCase(), box=body.querySelector('[data-lists]');
+    box.innerHTML='';
+    const section=(title,rows)=>{
+      rows=rows.filter(r=>!q||foodName(r.f).includes(q)); if(!rows.length)return;
+      box.appendChild(el('div','flabel',title));
+      const list=el('div','flist');
+      rows.forEach(({f,my})=>{
+        const row=el('div','frow');
+        const open=el('button','fitem',`<div class="tx"><div class="nm">${esc(f.name)}</div><div class="sb">${subLine(f)}</div></div><div class="kc">${n0(f.kcal||0)}</div>`);
+        open.onclick=()=>openFoodForm({meal,base:f,my});
+        const plus=el('button','fplus','+'); plus.setAttribute('aria-label','Log '+f.name);
+        plus.onclick=()=>{ putFood(newEntry(f,meal)); if(my)markUsed(my); closeModal(); commitFood(); toast('Logged: '+f.name); };
+        row.append(open,plus); list.appendChild(row);
+      });
+      box.appendChild(list);
+    };
+    section('Saved',Object.values(FD.my).sort((a,b)=>(b.last_used||'').localeCompare(a.last_used||'')||a.name.localeCompare(b.name)).map(m=>({f:fromMy(m),my:m})));
+    section('Recent',recentFoods().map(f=>({f})));
+    if(!box.children.length)box.appendChild(el('div','fhint',q?'No match. Tap “New food” to add it.':'Foods you log show up here. After that, one tap on + logs them again.'));
+  };
+  body.querySelector('[data-find]').oninput=draw;
+  draw();
+}
+
+/* ---- number input ---- */
+function readNum(raw){
+  const s=raw.trim(); if(!s)return null;
+  const v=/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)?s.replace(/,/g,''):s.replace(',','.');
+  return /^(\d+\.?\d*|\.\d+)$/.test(v)?Number(v):NaN;
+}
+function readFields(form,keys,into){
+  for(const k of keys){
+    const v=readNum(form.querySelector(`[name=${k}]`).value);
+    if(v!==null&&(isNaN(v)||v>FOOD_MAX[k]))throw new Error(`${FIELD_NAME[k]}: type a number from 0 to ${FOOD_MAX[k].toLocaleString('en-US')}.`);
+    into[k]=v;
+  }
+}
+const numField=(k,label,v)=>`<label class="fld">${label}<input name="${k}" inputmode="decimal" autocomplete="off" value="${v==null?'':v}"></label>`;
+
+/* ---- food form. edit: a logged item. base: a saved or recent food to start from ---- */
+function openFoodForm({edit,base,my,meal}){
+  const f=edit||newEntry(base||{name:'',amount:1,unit:'serving'},meal);
+  const prefilled=!!(edit||base)&&f.amount>0;
+  openModal(edit?'Edit food':'Add food',`
+    <form style="display:flex;flex-direction:column;gap:12px" novalidate>
+      <label class="fld">Name<input name="name" maxlength="200" autocomplete="off" value="${esc(f.name)}"></label>
+      <label class="fld">Brand (optional)<input name="brand" maxlength="200" autocomplete="off" value="${esc(f.brand)}"></label>
+      <div class="fgrid three">${numField('amount','Amount eaten',f.amount)}
+        <label class="fld">Unit<input name="unit" maxlength="40" autocomplete="off" autocapitalize="none" value="${esc(f.unit)}"></label>
+        ${numField('grams','Weight (g)',f.grams)}</div>
+      ${prefilled?'<label class="fcheck"><input type="checkbox" name="scale" checked>Change the numbers with the amount</label>':''}
+      <div class="fhint">Type the numbers for the amount you ate, not for one serving.</div>
+      <div class="fgrid">${numField('kcal','Calories',f.kcal)}${numField('protein_g','Protein (g)',f.protein_g)}${numField('carbs_g','Carbs (g)',f.carbs_g)}${numField('fat_g','Fat (g)',f.fat_g)}</div>
+      <div class="fgrid">${numField('sat_fat_g','Saturated fat (g)',f.sat_fat_g)}${numField('fiber_g','Fiber (g)',f.fiber_g)}${numField('sugar_g','Sugar (g)',f.sugar_g)}${numField('sodium_mg','Sodium (mg)',f.sodium_mg)}</div>
+      <div class="fgrid">
+        <label class="fld">Meal<select name="meal">${MEALS.map(([v,l])=>`<option value="${v}"${v===f.meal?' selected':''}>${l}</option>`).join('')}</select></label>
+        <label class="fld">Time<input type="time" name="time" value="${esc(f.time)}"></label></div>
+      <label class="fld">Notes (optional)<input name="notes" maxlength="500" autocomplete="off" value="${esc(f.notes)}"></label>
+      <label class="fcheck"><input type="checkbox" name="keep">Save to my foods</label>
+      <div class="fmsg" role="alert"></div>
+      <div class="fmodalBtns">${edit?'<button type="button" class="sBtn warn" data-del>Delete</button>':''}<button type="submit" class="sBtn gold">${edit?'Save':'Log food'}</button></div>
+    </form>`);
+  const form=$('#modalBody form'), inp=k=>form.querySelector(`[name=${k}]`), linked=['grams',...NUTR];
+
+  /* New amount -> scale from the last numbers the user agreed to, so rounding never adds up. */
+  if(prefilled){
+    let from;
+    const rebase=()=>{ from={amount:readNum(inp('amount').value)}; linked.forEach(k=>{from[k]=readNum(inp(k).value);}); };
+    rebase();
+    inp('amount').addEventListener('input',()=>{
+      const a=readNum(inp('amount').value);
+      if(!inp('scale').checked||!(a>0)||!(from.amount>0))return;
+      linked.forEach(k=>{ if(from[k]!=null&&!isNaN(from[k])){const v=from[k]*a/from.amount; inp(k).value=(k==='kcal'||k==='sodium_mg')?Math.round(v):Math.round(v*10)/10;} });
+    });
+    linked.forEach(k=>inp(k).addEventListener('input',rebase));
+    inp('scale').addEventListener('change',rebase);
+    /* "1 cup" -> "150 g" is not 150 times more food */
+    inp('unit').addEventListener('input',()=>{ inp('scale').checked=false; });
+  }
+
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const out={...f}, msg=form.querySelector('.fmsg');
+    try{
+      ['name','brand','unit','notes','meal','time'].forEach(k=>{out[k]=inp(k).value.trim();});
+      if(!out.name)throw new Error('Type a name.');
+      readFields(form,['amount','grams',...NUTR],out);
+      if(out.kcal==null)throw new Error('Type the calories.');
+    }catch(err){ msg.textContent=err.message; msg.scrollIntoView({block:'nearest'}); return; }
+    putFood(out);
+    if(inp('keep').checked){
+      const old=Object.values(FD.my).find(m=>foodName(m)===foodName(out));
+      putMy({id:old?old.id:newId('m'),name:out.name,brand:out.brand,barcode:old?old.barcode:'',serving_amount:out.amount,serving_unit:out.unit,serving_grams:out.grams,
+        ...Object.fromEntries(NUTR.map(k=>[k,out[k]])),source:out.source,last_used:new Date().toISOString()});
+    } else if(my)markUsed(my);
+    closeModal(); commitFood(); toast((edit?'Saved: ':'Logged: ')+out.name);
+  };
+  if(edit)form.querySelector('[data-del]').onclick=()=>{
+    if(!confirm(`Delete ${f.name} from this day?`))return;
+    dropFood(f.id); closeModal(); commitFood(); toast('Deleted: '+f.name);
+  };
+  if(!edit&&!base)inp('name').focus();
+}
+
+/* ---- daily targets. One row per start date, so past days keep their target ---- */
+function openTargets(pick){
+  const cur=pick||targetOn(today())||FD.targets[Object.keys(FD.targets).sort()[0]]||{};
+  const all=Object.values(FD.targets).sort((a,b)=>b.start_date.localeCompare(a.start_date));
+  openModal('Daily targets',`
+    <form style="display:flex;flex-direction:column;gap:12px" novalidate>
+      <label class="fld">Start date<input type="date" name="start_date" value="${pick?pick.start_date:today()}"></label>
+      <div class="fgrid">${numField('kcal','Calories',cur.kcal)}${numField('protein_g','Protein (g)',cur.protein_g)}${numField('carbs_g','Carbs (g)',cur.carbs_g)}${numField('fat_g','Fat (g)',cur.fat_g)}</div>
+      <div class="fgrid">${numField('goal_weight','Goal weight (optional)',cur.goal_weight)}
+        <label class="fld">Weight unit<select name="weight_unit">${['lb','kg'].map(u=>`<option${u===cur.weight_unit?' selected':''}>${u}</option>`).join('')}</select></label></div>
+      <div class="fhint" data-sum></div>
+      <div class="fmsg" role="alert"></div>
+      <div class="fmodalBtns"><button type="submit" class="sBtn gold">Save targets</button></div>
+    </form>
+    ${all.length?`<div class="flabel">All targets</div><div class="flist">${all.map(t=>`<button class="fitem" data-t="${esc(t.start_date)}"><div class="tx"><div class="nm">From ${esc(dayDate(t.start_date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</div><div class="sb">P ${n1(t.protein_g)} · C ${n1(t.carbs_g)} · F ${n1(t.fat_g)}</div></div><div class="kc">${n0(t.kcal)}</div></button>`).join('')}</div>`:''}`);
+  const form=$('#modalBody form'), inp=k=>form.querySelector(`[name=${k}]`);
+  const macros=()=>{
+    const [p,c,f]=['protein_g','carbs_g','fat_g'].map(k=>readNum(inp(k).value)||0);
+    form.querySelector('[data-sum]').textContent=(p||c||f?`These macros add up to about ${n0(4*p+4*c+9*f)} calories. `:'')+'A target counts from its start date. Older days keep their old target.';
+  };
+  form.oninput=macros; macros();
+  $('#modalBody').querySelectorAll('[data-t]').forEach(b=>{b.onclick=()=>openTargets(FD.targets[b.dataset.t]);});
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const t={start_date:inp('start_date').value,weight_unit:inp('weight_unit').value};
+    try{
+      if(!/^20\d\d-/.test(t.start_date))throw new Error('Pick a start date.');
+      readFields(form,['kcal','protein_g','carbs_g','fat_g','goal_weight'],t);
+      if(!t.kcal)throw new Error('Type the calories.');
+    }catch(err){ form.querySelector('.fmsg').textContent=err.message; return; }
+    putTarget(t); closeModal(); commitFood(); toast('Targets saved');
+  };
+}
+
+/* ---- food sync ---- */
+let foodRange=null;    // the days the last download covered
+let foodReady='';      // the Sheet link that proved it runs the new script
+let foodBusy=false, foodAgain=null, foodT=null, foodErr='';
+const SEND=[['food','upsert','food.upsert'],['food','delete','food.delete'],['my','upsert','myfoods.upsert'],['targets','upsert','targets.set']];
+const unsentList=()=>Object.values(FD.unsent).flatMap(k=>Object.values(k));
+const waiting=()=>unsentList().filter(u=>!u.err).length;
+
+function renderFoodSync(){
+  const box=$('#fSync'), n=waiting(), refused=unsentList().filter(u=>u.err), left=`${n} change${n===1?'':'s'} not sent yet. ${n===1?'It is':'They are'} safe on this device.`;
+  box.classList.toggle('bad',foodSaveFailed||(!!sync.cfg()&&(!!foodErr||!!refused.length)));
+  box.textContent=foodSaveFailed?'This device could not save your food. Its storage may be full or blocked.'
+    :!sync.cfg()?'Saved on this device only. Connect your Sheet in the Data tab.'
+    :foodErr?(n?left+' ':'')+foodErr
+    :foodBusy?'Syncing…'
+    :refused.length?`The Sheet refused ${refused.length} change${refused.length===1?'':'s'}: ${refused[0].err}.`
+    :n?left:'Saved to your Sheet.';
+}
+function queueFoodSync(){ clearTimeout(foodT); foodT=setTimeout(()=>syncFood(false),800); }
+
+async function foodDownload(c){
+  const t=today();
+  const from=[addDays(t,-90),addDays(fDay,-7)].sort()[0], to=[addDays(t,30),addDays(fDay,7)].sort()[1];
+  const res=await fetch(`${c.url}?token=${encodeURIComponent(c.token)}&action=nutrition&from=${from}&to=${to}`);
+  const j=await res.json();
+  if(j.error)throw new Error(j.error);
+  /* An old script ignores "action" and treats every POST as a workout upload, which would
+     empty the data tab. So never send food until the script has shown it knows about food. */
+  if(!j.nutrition)throw Object.assign(new Error('Your Sheet has the old script. Put the new Code.gs in it and deploy a new version.'),{old:true});
+  foodReady=c.url+' '+c.token; foodRange=[from,to];
+  const {food,my_foods,targets}=j.nutrition, got=new Set(food.map(f=>f.id));
+  food.forEach(f=>{ if(!FD.unsent.food[f.id])FD.food[f.id]=f; });
+  Object.values(FD.food).forEach(f=>{ if(!got.has(f.id)&&!FD.unsent.food[f.id]&&f.date>=from&&f.date<=to)delete FD.food[f.id]; });
+  const replace=(kind,rows,key)=>{
+    const out={}; rows.forEach(r=>{out[r[key]]=r;});
+    Object.keys(FD.unsent[kind]).forEach(id=>{ if(FD[kind][id])out[id]=FD[kind][id]; });
+    FD[kind]=out;
+  };
+  replace('my',my_foods,'id'); replace('targets',targets,'start_date');
+  saveFood();
+}
+async function foodUpload(c){
+  for(const [kind,op,action] of SEND){
+    for(;;){
+      const batch=Object.entries(FD.unsent[kind]).filter(([,u])=>u.op===op&&!u.err).slice(0,50);
+      if(!batch.length)break;
+      const items=batch.map(([id,u])=>op==='delete'?{id,updated_at:u.at}:FD[kind][id]);
+      const res=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:c.token,action,items})});
+      const j=await res.json();
+      if(j.error)throw new Error(j.error);
+      const ok=new Set(j.saved), bad=new Map((j.rejected||[]).map(r=>[r.id,r.error]));
+      let moved=false;
+      batch.forEach(([id,u])=>{
+        const now=FD.unsent[kind][id];
+        if(!now||now.rev!==u.rev){moved=true;return;} // changed again while sending: send the new one
+        if(ok.has(id)){delete FD.unsent[kind][id];moved=true;}
+        else if(bad.has(id)){now.err=bad.get(id);moved=true;}
+      });
+      if(!moved)throw new Error('The Sheet did not confirm the save.');
+      saveFood();
+    }
+  }
+}
+/* One sync at a time: an older download must not land on top of a newer save. */
+async function syncFood(download){
+  const c=sync.cfg(); if(!c){renderFoodSync();return;}
+  if(foodBusy){foodAgain=foodAgain||download;return;}
+  clearTimeout(foodT); foodBusy=true; foodAgain=null; renderFoodSync();
+  let retry=0;
+  try{
+    if(download||foodReady!==c.url+' '+c.token)await foodDownload(c);
+    if(waiting())await foodUpload(c);
+    foodErr='';
+  }catch(e){
+    /* TypeError: no network. SyntaxError: Google sent an error page, not data. Both can pass. */
+    const offline=e instanceof TypeError||e instanceof SyntaxError, busy=/busy/.test(e.message);
+    foodErr=offline?'No connection to the Sheet. The app will try again.':e.old||busy?e.message:'Sheet error: '+e.message;
+    if(e.old)foodReady='';
+    if((offline||busy)&&waiting())retry=30000;
+  }
+  foodBusy=false; renderFood();
+  if(foodAgain!==null)syncFood(foodAgain);
+  else if(retry){clearTimeout(foodT);foodT=setTimeout(()=>syncFood(false),retry);}
+}
+renderFood();
+syncFood(true);
+window.addEventListener('online',()=>syncFood(true));
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)return;
+  if(fToday!==today()){ if(fDay===fToday)fDay=today(); fToday=today(); }
+  renderFood(); syncFood(true);
+});
 
 </script>
 </body>
