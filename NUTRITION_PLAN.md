@@ -43,7 +43,7 @@ Smart scale -> Apple Health -> Shortcut
 Format date, time, ID and barcode columns as plain text. Otherwise Sheets changes dates and drops leading zeros from barcodes.
 
 **`food`** (one row per item eaten)
-`id, date, time, meal, name, brand, amount, unit, grams, kcal, protein_g, carbs_g, fat_g, fiber_g, sugar_g, sodium_mg, source, source_id, confidence, notes, updated_at, deleted`
+`id, date, time, meal, name, brand, amount, unit, grams, kcal, protein_g, carbs_g, fat_g, sat_fat_g, fiber_g, sugar_g, sodium_mg, source, source_id, confidence, notes, updated_at, deleted`
 
 - `date` is `YYYY-MM-DD` in the user's local time.
 - `meal` is `breakfast`, `lunch`, `dinner` or `snack`.
@@ -53,7 +53,7 @@ Format date, time, ID and barcode columns as plain text. Otherwise Sheets change
 - To delete, set `deleted` to `TRUE`. Do not remove the row.
 
 **`my_foods`** (saved foods, for one-tap logging)
-`id, name, brand, barcode, serving_amount, serving_unit, serving_grams, kcal, protein_g, carbs_g, fat_g, fiber_g, sugar_g, sodium_mg, source, last_used`
+`id, name, brand, barcode, serving_amount, serving_unit, serving_grams, kcal, protein_g, carbs_g, fat_g, sat_fat_g, fiber_g, sugar_g, sodium_mg, source, last_used`
 
 **`health`** (one row per day and metric)
 `date, metric, value, unit, source, updated_at`

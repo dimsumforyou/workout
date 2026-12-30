@@ -25,7 +25,7 @@ const CHUNK_SIZE = 40000; // stay under Sheets' ~50k char/cell limit
  * Food and health tabs. One row per item, so a workout sync can never erase them.
  * Columns are found by header name: you can add your own columns, but keep these names.
  */
-const NUTRIENTS = ['kcal', 'protein_g', 'carbs_g', 'fat_g', 'fiber_g', 'sugar_g', 'sodium_mg'];
+const NUTRIENTS = ['kcal', 'protein_g', 'carbs_g', 'fat_g', 'sat_fat_g', 'fiber_g', 'sugar_g', 'sodium_mg'];
 const TABS = {
   food: ['id', 'date', 'time', 'meal', 'name', 'brand', 'amount', 'unit', 'grams']
     .concat(NUTRIENTS, ['source', 'source_id', 'confidence', 'notes', 'updated_at', 'deleted']),
@@ -48,7 +48,7 @@ const CONFIDENCES = ['high', 'medium', 'low'];
 /** Number columns and the largest value that makes sense in each. All other columns are text. */
 const NUMBER_MAX = {
   amount: 100000, grams: 20000, serving_amount: 100000, serving_grams: 20000,
-  kcal: 10000, protein_g: 2000, carbs_g: 2000, fat_g: 2000, fiber_g: 1000, sugar_g: 2000,
+  kcal: 10000, protein_g: 2000, carbs_g: 2000, fat_g: 2000, sat_fat_g: 2000, fiber_g: 1000, sugar_g: 2000,
   sodium_mg: 100000, goal_weight: 1500
 };
 const TEXT_MAX = 500;
@@ -254,7 +254,7 @@ function ensureTabs(ss) {
     }
     if (isNew) sh.setFrozenRows(1);
     if (name === 'daily') {
-      const f = dailyFormulas();
+      const f = dailyFormulas(ss);
       TABS.daily.forEach((col, i) => { if (f[col]) sh.getRange(2, i + 1).setFormula(f[col]); });
       sh.getRange(1, TABS.daily.indexOf('workout_done') + 1)
         .setNote('Empty for now. The workout log does not store dates yet.');
@@ -268,9 +268,10 @@ function ensureTabs(ss) {
  * A day with no food stays blank. Blank means "not logged", not zero.
  * SUMIF with a joined key is on purpose: SUMIFS does not fill down inside ARRAYFORMULA.
  */
-function dailyFormulas() {
-  const L = (tab, col) => {
-    const c = String.fromCharCode(65 + TABS[tab].indexOf(col));
+function dailyFormulas(ss) {
+  const L = (tab, col) => { // where the column really is, for example food!K:K
+    const sh = ss.getSheetByName(tab);
+    const c = sh.getRange(1, headerOf(sh).indexOf(col) + 1).getA1Notation().replace(/\d+/, '');
     return tab + '!' + c + ':' + c;
   };
   const day = 'daily!A2:A';
@@ -294,7 +295,7 @@ function dailyFormulas() {
     steps: metric('steps', 'value'),
     sleep_hours: metric('sleep_hours', 'value')
   };
-  const optional = ['fiber_g', 'sugar_g', 'sodium_mg']; // often not filled in, so a total of 0 shows as blank
+  const optional = ['sat_fat_g', 'fiber_g', 'sugar_g', 'sodium_mg']; // often not filled in, so a total of 0 shows as blank
   NUTRIENTS.forEach(n => {
     const sum = 'SUMIF(' + foodKey + ',' + day + '&"|",' + L('food', n) + ')';
     f[n] = each('IF(daily!B2:B=0,,' + (optional.indexOf(n) < 0 ? sum : 'IF(' + sum + '=0,,' + sum + ')') + ')');

@@ -1386,10 +1386,10 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&sync.cfg
    the Sheet confirms it, so nothing is lost offline, and a repeat send is safe. */
 const FOOD_KEY='ironlog.food.v1';
 const MEALS=[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snack','Snacks']];
-const NUTR=['kcal','protein_g','carbs_g','fat_g','fiber_g','sugar_g','sodium_mg'];
+const NUTR=['kcal','protein_g','carbs_g','fat_g','sat_fat_g','fiber_g','sugar_g','sodium_mg'];
 /* same limits as NUMBER_MAX in Code.gs */
-const FOOD_MAX={amount:100000,grams:20000,kcal:10000,protein_g:2000,carbs_g:2000,fat_g:2000,fiber_g:1000,sugar_g:2000,sodium_mg:100000,goal_weight:1500};
-const FIELD_NAME={amount:'Amount',grams:'Weight',kcal:'Calories',protein_g:'Protein',carbs_g:'Carbs',fat_g:'Fat',fiber_g:'Fiber',sugar_g:'Sugar',sodium_mg:'Sodium',goal_weight:'Goal weight'};
+const FOOD_MAX={amount:100000,grams:20000,kcal:10000,protein_g:2000,carbs_g:2000,fat_g:2000,sat_fat_g:2000,fiber_g:1000,sugar_g:2000,sodium_mg:100000,goal_weight:1500};
+const FIELD_NAME={amount:'Amount',grams:'Weight',kcal:'Calories',protein_g:'Protein',carbs_g:'Carbs',fat_g:'Fat',sat_fat_g:'Saturated fat',fiber_g:'Fiber',sugar_g:'Sugar',sodium_mg:'Sodium',goal_weight:'Goal weight'};
 
 const blankFood=()=>({food:{},my:{},targets:{},unsent:{food:{},my:{},targets:{}},rev:0});
 function loadFood(){
@@ -1446,6 +1446,12 @@ function subLine(f){
   const amt=f.amount!=null?`${n1(f.amount)}${f.unit?' '+f.unit:''}`:'';
   return [f.brand,amt,`P ${n1(f.protein_g)} · C ${n1(f.carbs_g)} · F ${n1(f.fat_g)}`].filter(Boolean).map(esc).join(' · ');
 }
+/* A food with no number is "not known", not zero, so say how many are missing. */
+function satLine(items){
+  const gaps=items.filter(f=>f.sat_fat_g==null).length;
+  if(gaps===items.length)return 'not filled in';
+  return n1(sumOf(items,'sat_fat_g'))+' g'+(gaps?` + ${gaps} food${gaps===1?'':'s'} not filled in`:'');
+}
 function renderFood(){
   $('#fDayLabel').textContent=dayLabel(fDay);
   $('#fDayPick').value=fDay;
@@ -1469,6 +1475,7 @@ function renderFood(){
       const v=sumOf(items,f),goal=t&&t[f];
       return `<div class="fbar"><div class="k">${k}</div><div class="v">${n0(v)}<i>${goal?` / ${n0(goal)}`:''} g</i></div><div class="tr"><b style="width:${goal?Math.min(100,v/goal*100):0}%"></b></div></div>`;
     }).join('')}</div>
+    ${items.length?`<div class="eq">Saturated fat ${satLine(items)}</div>`:''}
     <div class="fsumFoot"><button class="mini" data-targets>${Object.keys(FD.targets).length?'Change targets':'Set daily targets'}</button></div>`;
   $('#fSum [data-targets]').onclick=()=>openTargets();
 
@@ -1593,7 +1600,7 @@ function openFoodForm({edit,base,my,meal}){
       ${prefilled?'<label class="fcheck"><input type="checkbox" name="scale" checked>Change the numbers with the amount</label>':''}
       <div class="fhint">Type the numbers for the amount you ate, not for one serving.</div>
       <div class="fgrid">${numField('kcal','Calories',f.kcal)}${numField('protein_g','Protein (g)',f.protein_g)}${numField('carbs_g','Carbs (g)',f.carbs_g)}${numField('fat_g','Fat (g)',f.fat_g)}</div>
-      <div class="fgrid three">${numField('fiber_g','Fiber (g)',f.fiber_g)}${numField('sugar_g','Sugar (g)',f.sugar_g)}${numField('sodium_mg','Sodium (mg)',f.sodium_mg)}</div>
+      <div class="fgrid">${numField('sat_fat_g','Saturated fat (g)',f.sat_fat_g)}${numField('fiber_g','Fiber (g)',f.fiber_g)}${numField('sugar_g','Sugar (g)',f.sugar_g)}${numField('sodium_mg','Sodium (mg)',f.sodium_mg)}</div>
       <div class="fgrid">
         <label class="fld">Meal<select name="meal">${MEALS.map(([v,l])=>`<option value="${v}"${v===f.meal?' selected':''}>${l}</option>`).join('')}</select></label>
         <label class="fld">Time<input type="time" name="time" value="${esc(f.time)}"></label></div>
