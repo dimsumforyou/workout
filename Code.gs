@@ -32,6 +32,7 @@ const TABS = {
   my_foods: ['id', 'name', 'brand', 'barcode', 'serving_amount', 'serving_unit', 'serving_grams']
     .concat(NUTRIENTS, ['source', 'last_used']),
   health: ['date', 'metric', 'value', 'unit', 'source', 'updated_at'],
+  health_test: ['date', 'metric', 'value', 'unit', 'source', 'updated_at'], // the test week of an agent
   targets: ['start_date', 'kcal', 'protein_g', 'carbs_g', 'fat_g', 'goal_weight', 'weight_unit'],
   mailbox: ['id', 'from', 'kind', 'note', 'sent_at', 'status', 'answer', 'answered_at'],
   daily: ['date', 'food_items'].concat(NUTRIENTS, [
@@ -61,16 +62,69 @@ const DAY_NAMES = { u1: 'Upper #1', l1: 'Lower #1', u2: 'Upper #2', l2: 'Lower #
  * added, set daily targets from today on, and read food and targets. It cannot see or change
  * workouts, weight or other health data.
  * To make a key: pick newFoodKey in the toolbar, click Run, and copy the key from the log.
- * Run it again to replace the key. The old key stops working at once.
+ * If a key is there already, newFoodKey changes nothing, so a wrong click cannot stop an agent.
+ * To replace the key: run removeFoodKey (the old key stops working at once), then newFoodKey.
  */
 const AGENT_ACTIONS = ['food.add', 'food.delete', 'targets.set'];
 const AGENT_KCAL = { min: 1200, max: 6000 }; // a typo like 250 must not become a target
 const AGENT_LIMIT = 'this key can only be used for food and targets: food.add, food.delete, targets.set, or a GET with action=nutrition';
 
 function newFoodKey() {
-  const key = 'food_' + (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
-  PropertiesService.getScriptProperties().setProperty('FOOD_KEY', key);
-  console.log('Your new food key: ' + key);
+  makeKey_('FOOD_KEY', 'food_', 'food key', 'removeFoodKey');
+}
+
+function removeFoodKey() {
+  PropertiesService.getScriptProperties().deleteProperty('FOOD_KEY');
+  console.log('The food key does not work any more.');
+}
+
+/** Makes and logs a key, but never replaces one. The trailing _ keeps it out of the Run list. */
+function makeKey_(prop, prefix, label, remover) {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty(prop)) {
+    console.log('Nothing changed. There is a ' + label + ' already, and it still works. To replace it, run ' + remover + ' first.');
+    return;
+  }
+  const key = prefix + (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  props.setProperty(prop, key);
+  console.log('Your new ' + label + ': ' + key);
+}
+
+/**
+ * A key for an AI agent that sends Apple Health numbers (see HEALTH_AGENTS.md). It can only add
+ * health numbers. It cannot read anything, and it cannot touch food, targets or workouts.
+ * To make a key: pick newHealthKey, click Run, copy the key from the log. removeHealthKey stops it.
+ * The numbers go to the "health_test" tab, which nothing else uses, until you run healthGoLive.
+ * healthBackToTest turns that around. These two work at once, with no new deployment.
+ */
+const HEALTH_AGENT = {
+  metrics: ['weight', 'sleep_hours', 'steps', 'resting_hr'],
+  source: 'muse_apple_health',
+  weightDays: 7 // older weights came from the scale's own export and must stay
+};
+const HEALTH_LIMIT = 'this key can only be used to send health numbers: health.upsert';
+
+function newHealthKey() {
+  makeKey_('HEALTH_KEY', 'health_', 'health key', 'removeHealthKey');
+}
+
+function removeHealthKey() {
+  PropertiesService.getScriptProperties().deleteProperty('HEALTH_KEY');
+  console.log('The health key does not work any more.');
+}
+
+function healthGoLive() {
+  PropertiesService.getScriptProperties().setProperty('HEALTH_MODE', 'live');
+  console.log('Numbers from the health key now go to the "health" tab.');
+}
+
+function healthBackToTest() {
+  PropertiesService.getScriptProperties().deleteProperty('HEALTH_MODE');
+  console.log('Numbers from the health key now go to the "health_test" tab.');
+}
+
+function healthTabForAgent_() {
+  return PropertiesService.getScriptProperties().getProperty('HEALTH_MODE') === 'live' ? 'health' : 'health_test';
 }
 
 /**
@@ -78,7 +132,7 @@ function newFoodKey() {
  * in the same row. Each agent has its own key. The key decides the name in "from", so an agent
  * cannot use another name, and it can read only its own notes. A mailbox key does nothing else.
  * To make a key: put the agent's name in MAIL_AGENT, save, pick newMailKey in the toolbar, click
- * Run, and copy the key from the log. Run it again to replace the key. removeMailKey stops it.
+ * Run, and copy the key from the log. removeMailKey stops it. To replace a key, remove it first.
  */
 const MAIL_AGENT = 'muse';
 const MAIL_PREFIX = 'MAIL_KEY_';
@@ -92,9 +146,7 @@ function mailKeyName() {
 }
 
 function newMailKey() {
-  const key = 'mail_' + (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
-  PropertiesService.getScriptProperties().setProperty(mailKeyName(), key);
-  console.log('Your new mailbox key for ' + MAIL_AGENT + ': ' + key);
+  makeKey_(mailKeyName(), 'mail_', 'mailbox key for ' + MAIL_AGENT, 'removeMailKey');
 }
 
 function removeMailKey() {
@@ -102,12 +154,13 @@ function removeMailKey() {
   console.log('The mailbox key for ' + MAIL_AGENT + ' does not work any more.');
 }
 
-/** 'app' for the main secret, 'agent' for the food key, 'mail:NAME' for a mailbox key, '' for anything else. */
+/** 'app' for the main secret, 'agent' for the food key, 'health' for the health key, 'mail:NAME' for a mailbox key, '' for anything else. */
 function whoIs(token) {
   if (typeof token !== 'string' || !token) return '';
   if (token === SECRET) return 'app';
   const props = PropertiesService.getScriptProperties().getProperties();
   if (props.FOOD_KEY && token === props.FOOD_KEY) return 'agent';
+  if (props.HEALTH_KEY && token === props.HEALTH_KEY) return 'health';
   const mail = Object.keys(props).filter(k => k.indexOf(MAIL_PREFIX) === 0 && props[k] && props[k] === token)[0];
   return mail ? 'mail:' + mail.slice(MAIL_PREFIX.length) : '';
 }
@@ -135,6 +188,7 @@ function handleGet(e) {
   if (!who) return { error: 'bad token' };
   const action = e.parameter.action;
   if (who === 'agent' && action !== 'nutrition') return { error: AGENT_LIMIT };
+  if (who === 'health') return { error: HEALTH_LIMIT };
   if (mailName(who) && action !== 'mail') return { error: MAIL_LIMIT };
   try {
     if (mailName(who)) return getMail(mailName(who), e.parameter.id);
@@ -162,6 +216,7 @@ function handlePost(e) {
   }
   if (!who) return { error: 'bad token' };
   if (who === 'agent' && AGENT_ACTIONS.indexOf(body.action) < 0) return { error: AGENT_LIMIT };
+  if (who === 'health' && body.action !== 'health.upsert') return { error: HEALTH_LIMIT };
   if (mailName(who) && body.action !== 'mail.send') return { error: MAIL_LIMIT };
   if (body.action === 'mail.send' && !mailName(who)) return { error: 'the mailbox needs a mailbox key' };
   // Without this check, a request with no workout data would empty the data tab.
@@ -268,7 +323,7 @@ function handleAction(body, who) {
     case 'food.delete': result = deleteFood(ss, items, who === 'agent'); break;
     case 'myfoods.upsert': result = upsertRows(ss, 'my_foods', items, cleanMyFood); break;
     case 'targets.set': result = who === 'agent' ? setTargets(ss, items) : upsertRows(ss, 'targets', items, cleanTarget); break;
-    case 'health.upsert': result = upsertHealth(ss, items); break;
+    case 'health.upsert': result = upsertHealth(ss, items, who === 'health'); break;
     case 'mail.send': result = sendMail(ss, items, mailName(who)); break;
     default: return { error: 'unknown action' };
   }
@@ -587,9 +642,25 @@ function healthItems(body) {
   });
 }
 
+/** Extra rules for the health key. The Shortcut (main secret) does not have them. */
+function checkAgentHealth(x, metric, rule, today) {
+  if (HEALTH_AGENT.metrics.indexOf(metric) < 0) throw new Error('unknown metric');
+  if (!isDate(x.date)) throw new Error('bad date');
+  if (x.date > today) throw new Error('the date is in the future. Today is ' + today);
+  if (metric !== 'weight' && x.date === today) throw new Error('send ' + metric + ' for finished days only. Today is ' + today);
+  if (metric === 'weight') {
+    const age = (Date.parse(today) - Date.parse(x.date)) / 864e5;
+    if (age > HEALTH_AGENT.weightDays) throw new Error('weight older than ' + HEALTH_AGENT.weightDays + ' days is not accepted');
+  }
+  if (text(x.unit, 'unit') !== rule.unit) throw new Error('unit must be ' + rule.unit);
+  if (Number(x.value) === 0) throw new Error('leave out a missing number, do not send 0');
+}
+
 /** One row per day and metric. A new send replaces the old value. */
-function upsertHealth(ss, items) {
-  const tab = readTab(ss, 'health');
+function upsertHealth(ss, items, isAgent) {
+  const name = isAgent ? healthTabForAgent_() : 'health';
+  const today = Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+  const tab = readTab(ss, name);
   const at = {}, saved = [], rejected = [], rows = {};
   tab.rows.forEach((r, i) => { at[r.date + '|' + r.metric] = i; });
   items.forEach(item => {
@@ -599,13 +670,14 @@ function upsertHealth(ss, items) {
       if (!Object.prototype.hasOwnProperty.call(HEALTH, metric)) throw new Error('unknown metric');
       if (!isDate(x.date)) throw new Error('bad date');
       const rule = HEALTH[metric];
+      if (isAgent) checkAgentHealth(x, metric, rule, today);
       const raw = String(x.value === null || x.value === undefined ? '' : x.value).replace(/,(?=\d{3}(\D|$))/g, '');
       const m = /^\s*(\d+(?:\.\d+)?)/.exec(raw); // "154.2 lb" is fine
       if (!m || +m[1] < rule.min || +m[1] > rule.max) throw new Error('bad value');
       // A repeated day in one send: the last line counts.
       rows[x.date + '|' + metric] = {
         date: x.date, metric: metric, value: Math.round(+m[1] * 100) / 100,
-        unit: text(x.unit, 'unit') || rule.unit, source: text(x.source, 'source') || 'apple_health',
+        unit: text(x.unit, 'unit') || rule.unit, source: isAgent ? HEALTH_AGENT.source : text(x.source, 'source') || 'apple_health',
         updated_at: new Date().toISOString()
       };
       saved.push(id);
@@ -615,11 +687,11 @@ function upsertHealth(ss, items) {
   });
   const added = [];
   Object.keys(rows).forEach(k => {
-    if (Object.prototype.hasOwnProperty.call(at, k)) writeRows(tab.sh, 'health', tab.head, at[k] + 2, [rows[k]]);
+    if (Object.prototype.hasOwnProperty.call(at, k)) writeRows(tab.sh, name, tab.head, at[k] + 2, [rows[k]]);
     else added.push(rows[k]);
   });
-  if (added.length) writeRows(tab.sh, 'health', tab.head, tab.rows.length + 2, added);
-  return { ok: true, saved: saved, rejected: rejected };
+  if (added.length) writeRows(tab.sh, name, tab.head, tab.rows.length + 2, added);
+  return { ok: true, tab: name, saved: saved, rejected: rejected };
 }
 
 /** Marks rows as deleted. The rows stay in the Sheet. */
@@ -685,7 +757,7 @@ function getMail(from, id) {
 }
 
 function hasSecret(note) {
-  return note.indexOf(SECRET) >= 0 || /(food|mail)_[0-9a-f]{16}/i.test(note) || /script\.google\.com\/macros|\/exec\b/i.test(note);
+  return note.indexOf(SECRET) >= 0 || /(food|mail|health)_[0-9a-f]{16}/i.test(note) || /script\.google\.com\/macros|\/exec\b/i.test(note);
 }
 
 /* ---- input checks: each returns a clean row or throws a short message ---- */

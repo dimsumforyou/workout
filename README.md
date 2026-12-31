@@ -63,7 +63,8 @@ The script makes these tabs in your Sheet the first time the app asks for food:
 | `food` | One row per item eaten. Deleted items stay, marked `TRUE` in `deleted`. |
 | `my_foods` | Saved foods. To remove one, delete its row here. |
 | `targets` | One row per target change. |
-| `health` | Empty for now (planned, see `NUTRITION_PLAN.md`). |
+| `health` | Weight and other health numbers, one row per day and metric. |
+| `health_test` | The same columns, for the test week of an AI agent. Nothing reads this tab. |
 | `daily` | Totals per day, made by formulas. Do not type in it. A blank day means nothing was logged. |
 
 You can add your own columns to these tabs, but do not rename the existing ones.
@@ -80,7 +81,7 @@ Access to GitHub is not enough, because your data is in your Sheet and not in th
 2. Give the agent this guide: `https://raw.githubusercontent.com/dimsumforyou/workout/main/FOOD_AGENTS.md`
 3. Give it your `/exec` URL and the food key through its secure credential prompt, not in the chat.
 
-To stop an agent, run `newFoodKey` again. The old key stops working at once. You do not need to redeploy.
+To stop an agent, run `removeFoodKey`. The key stops working at once. You do not need to redeploy. To make a new key, run `removeFoodKey` and then `newFoodKey`. While a key exists, `newFoodKey` changes nothing.
 
 ### Let AI agents leave notes for Claude
 
@@ -99,6 +100,18 @@ The app opens with no internet after you opened it one time with internet. `sw.j
 Workouts are saved on the phone. If a set did not reach the Sheet, the app sends it the next time you open the app with internet.
 
 `sw.js` must be in the same folder as `index.html`. It never saves anything from your Sheet. If the app gets more files, add them to `sw.js`.
+
+## Apple Health from an AI agent
+
+An agent that can read your Apple Health (for example Muse on an iPhone) can send weight, sleep, steps and resting heart rate. It gets its own key, which can only add these numbers. It cannot read anything.
+
+1. In Apps Script, pick `newHealthKey` and click **Run**. Copy the key from the log.
+2. Give the agent this guide: `https://raw.githubusercontent.com/dimsumforyou/workout/main/HEALTH_AGENTS.md`
+3. Give it your `/exec` URL and the health key through its secure credential prompt, not in the chat.
+
+At first the numbers go to the `health_test` tab, which nothing else uses. Compare it with the `health` tab for a week. Then run `healthGoLive`, and the numbers go to `health`. `healthBackToTest` turns that around. You do not need to redeploy for these.
+
+To stop the agent, run `removeHealthKey`.
 
 ## Apple Health (iPhone Shortcut)
 

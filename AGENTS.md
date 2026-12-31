@@ -23,7 +23,11 @@ If you do not have the link and the key, ask the user for them. Do not look for 
 Claude looks after this app. Read [MAILBOX_AGENTS.md](MAILBOX_AGENTS.md) to leave it a note and read its answer.
 You need a mailbox key from the user. The food key does not open the mailbox.
 
-## Job 3: change the app itself
+## Job 3: send Apple Health numbers
+
+Read [HEALTH_AGENTS.md](HEALTH_AGENTS.md). You need a health key from the user. It can only add weight, sleep, steps and resting heart rate.
+
+## Job 4: change the app itself
 
 | File | What it is |
 |---|---|
@@ -33,5 +37,5 @@ You need a mailbox key from the user. The food key does not open the mailbox.
 | `README.md` | setup and how each part works |
 
 - `main` is the live app. Work on a branch and open a pull request. Merge only when the user says yes.
-- Never commit the script's real `SECRET`, the `/exec` link, a food key, or the user's numbers.
+- Never commit the script's real `SECRET`, the `/exec` link, any key, or the user's numbers.
 - Do not change how saved workouts are stored. The user's history depends on it.
