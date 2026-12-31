@@ -18,7 +18,12 @@ If you do not have the link and the key, ask the user for them. Do not look for 
 | set daily targets from today on | change targets of past days |
 | read food, saved foods and targets | see or change workouts, weight or other health data |
 
-## Job 2: change the app itself
+## Job 2: ask Claude something, or tell it news
+
+Claude looks after this app. Read [MAILBOX_AGENTS.md](MAILBOX_AGENTS.md) to leave it a note and read its answer.
+You need a mailbox key from the user. The food key does not open the mailbox.
+
+## Job 3: change the app itself
 
 | File | What it is |
 |---|---|
