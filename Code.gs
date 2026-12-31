@@ -57,12 +57,14 @@ const DAY_NAMES = { u1: 'Upper #1', l1: 'Lower #1', u2: 'Upper #2', l2: 'Lower #
 
 /**
  * A second key, for AI agents (see FOOD_AGENTS.md). It can add food, delete food that an AI
- * added, and read food and targets. It cannot see or change workouts.
+ * added, set daily targets from today on, and read food and targets. It cannot see or change
+ * workouts, weight or other health data.
  * To make a key: pick newFoodKey in the toolbar, click Run, and copy the key from the log.
  * Run it again to replace the key. The old key stops working at once.
  */
-const AGENT_ACTIONS = ['food.add', 'food.delete'];
-const AGENT_LIMIT = 'this key can only be used for food: food.add, food.delete, or a GET with action=nutrition';
+const AGENT_ACTIONS = ['food.add', 'food.delete', 'targets.set'];
+const AGENT_KCAL = { min: 1200, max: 6000 }; // a typo like 250 must not become a target
+const AGENT_LIMIT = 'this key can only be used for food and targets: food.add, food.delete, targets.set, or a GET with action=nutrition';
 
 function newFoodKey() {
   const key = 'food_' + (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
@@ -223,7 +225,7 @@ function handleAction(body, who) {
     case 'food.add': result = addFood(ss, items); break;
     case 'food.delete': result = deleteFood(ss, items, who === 'agent'); break;
     case 'myfoods.upsert': result = upsertRows(ss, 'my_foods', items, cleanMyFood); break;
-    case 'targets.set': result = upsertRows(ss, 'targets', items, cleanTarget); break;
+    case 'targets.set': result = who === 'agent' ? setTargets(ss, items) : upsertRows(ss, 'targets', items, cleanTarget); break;
     case 'health.upsert': result = upsertHealth(ss, items); break;
     default: return { error: 'unknown action' };
   }
@@ -466,6 +468,39 @@ function addFood(ss, items) {
     days[r.date] = true;
   });
   result.day_totals = Object.keys(days).sort().map(d => dayTotal(ss, d)); // so the agent can say what is left
+  return result;
+}
+
+/**
+ * Sets daily targets from an AI agent. Stricter than the app: past days keep the target they had,
+ * and the numbers must make sense together. A goal weight that is left out stays as it was.
+ */
+function setTargets(ss, items) {
+  const today = Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+  const old = readTab(ss, 'targets').rows.filter(r => isDate(r.start_date))
+    .sort((a, b) => (a.start_date < b.start_date ? 1 : -1)); // newest first
+  const result = upsertRows(ss, 'targets', items, x => {
+    const row = cleanTarget(x);
+    if (row.start_date < today) throw new Error('start_date must be today (' + today + ') or later');
+    if (row.kcal < AGENT_KCAL.min || row.kcal > AGENT_KCAL.max) {
+      throw new Error('kcal must be ' + AGENT_KCAL.min + ' to ' + AGENT_KCAL.max + '. The user can set other numbers in the app');
+    }
+    ['protein_g', 'carbs_g', 'fat_g'].forEach(n => need(row[n], n));
+    const sum = Math.round(4 * row.protein_g + 4 * row.carbs_g + 9 * row.fat_g);
+    if (Math.abs(sum - row.kcal) > row.kcal * 0.1) {
+      throw new Error('protein, carbs and fat add up to ' + sum + ' kcal, not ' + row.kcal);
+    }
+    if (row.goal_weight === null) {
+      const before = old.filter(r => r.start_date <= row.start_date)[0];
+      if (before && before.goal_weight) {
+        row.goal_weight = before.goal_weight;
+        row.weight_unit = before.weight_unit || 'lb';
+      }
+    }
+    return row;
+  });
+  SpreadsheetApp.flush();
+  result.targets = readTab(ss, 'targets').rows.filter(r => isDate(r.start_date)); // so the agent can check
   return result;
 }
 
