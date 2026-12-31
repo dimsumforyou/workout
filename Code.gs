@@ -33,6 +33,7 @@ const TABS = {
     .concat(NUTRIENTS, ['source', 'last_used']),
   health: ['date', 'metric', 'value', 'unit', 'source', 'updated_at'],
   targets: ['start_date', 'kcal', 'protein_g', 'carbs_g', 'fat_g', 'goal_weight', 'weight_unit'],
+  mailbox: ['id', 'from', 'kind', 'note', 'sent_at', 'status', 'answer', 'answered_at'],
   daily: ['date', 'food_items'].concat(NUTRIENTS, [
     'target_kcal', 'target_protein_g', 'target_carbs_g', 'target_fat_g',
     'weight', 'weight_7d_avg', 'weight_unit', 'steps', 'sleep_hours', 'workout_done'])
@@ -72,12 +73,48 @@ function newFoodKey() {
   console.log('Your new food key: ' + key);
 }
 
-/** 'app' for the main secret, 'agent' for the food key, '' for anything else. */
+/**
+ * The mailbox (see MAILBOX_AGENTS.md): an AI agent leaves a note, and Claude writes the answer
+ * in the same row. Each agent has its own key. The key decides the name in "from", so an agent
+ * cannot use another name, and it can read only its own notes. A mailbox key does nothing else.
+ * To make a key: put the agent's name in MAIL_AGENT, save, pick newMailKey in the toolbar, click
+ * Run, and copy the key from the log. Run it again to replace the key. removeMailKey stops it.
+ */
+const MAIL_AGENT = 'muse';
+const MAIL_PREFIX = 'MAIL_KEY_';
+const MAIL_KINDS = ['question', 'news'];
+const MAIL_MAX = { items: 5, note: 2000, waiting: 20, shown: 20 };
+const MAIL_LIMIT = 'this key can only be used for the mailbox: mail.send, or a GET with action=mail';
+
+function mailKeyName() {
+  if (!/^[a-z0-9-]{1,30}$/.test(MAIL_AGENT)) throw new Error('MAIL_AGENT: use small letters, digits and - only');
+  return MAIL_PREFIX + MAIL_AGENT;
+}
+
+function newMailKey() {
+  const key = 'mail_' + (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  PropertiesService.getScriptProperties().setProperty(mailKeyName(), key);
+  console.log('Your new mailbox key for ' + MAIL_AGENT + ': ' + key);
+}
+
+function removeMailKey() {
+  PropertiesService.getScriptProperties().deleteProperty(mailKeyName());
+  console.log('The mailbox key for ' + MAIL_AGENT + ' does not work any more.');
+}
+
+/** 'app' for the main secret, 'agent' for the food key, 'mail:NAME' for a mailbox key, '' for anything else. */
 function whoIs(token) {
   if (typeof token !== 'string' || !token) return '';
   if (token === SECRET) return 'app';
-  const key = PropertiesService.getScriptProperties().getProperty('FOOD_KEY');
-  return key && token === key ? 'agent' : '';
+  const props = PropertiesService.getScriptProperties().getProperties();
+  if (props.FOOD_KEY && token === props.FOOD_KEY) return 'agent';
+  const mail = Object.keys(props).filter(k => k.indexOf(MAIL_PREFIX) === 0 && props[k] && props[k] === token)[0];
+  return mail ? 'mail:' + mail.slice(MAIL_PREFIX.length) : '';
+}
+
+/** The agent's name if this is a mailbox key, else ''. */
+function mailName(who) {
+  return who.indexOf('mail:') === 0 ? who.slice(5) : '';
 }
 
 function doGet(e) {
@@ -98,7 +135,9 @@ function handleGet(e) {
   if (!who) return { error: 'bad token' };
   const action = e.parameter.action;
   if (who === 'agent' && action !== 'nutrition') return { error: AGENT_LIMIT };
+  if (mailName(who) && action !== 'mail') return { error: MAIL_LIMIT };
   try {
+    if (mailName(who)) return getMail(mailName(who), e.parameter.id);
     if (action === 'nutrition') return getNutrition(e.parameter.from, e.parameter.to);
     if (action) return { error: 'unknown action' };
     return { state: readState() };
@@ -118,10 +157,13 @@ function handlePost(e) {
   let who = whoIs(body.token);
   if (!who && body.token === undefined) {
     // Some agents can only put a stored key in the link. The main secret never works this way.
-    who = whoIs((e.parameter && e.parameter.token) || '') === 'agent' ? 'agent' : '';
+    who = whoIs((e.parameter && e.parameter.token) || '');
+    if (who === 'app') who = '';
   }
   if (!who) return { error: 'bad token' };
   if (who === 'agent' && AGENT_ACTIONS.indexOf(body.action) < 0) return { error: AGENT_LIMIT };
+  if (mailName(who) && body.action !== 'mail.send') return { error: MAIL_LIMIT };
+  if (body.action === 'mail.send' && !mailName(who)) return { error: 'the mailbox needs a mailbox key' };
   // Without this check, a request with no workout data would empty the data tab.
   if (!body.action && !body.state) return { error: 'no workout data sent' };
 
@@ -227,6 +269,7 @@ function handleAction(body, who) {
     case 'myfoods.upsert': result = upsertRows(ss, 'my_foods', items, cleanMyFood); break;
     case 'targets.set': result = who === 'agent' ? setTargets(ss, items) : upsertRows(ss, 'targets', items, cleanTarget); break;
     case 'health.upsert': result = upsertHealth(ss, items); break;
+    case 'mail.send': result = sendMail(ss, items, mailName(who)); break;
     default: return { error: 'unknown action' };
   }
   SpreadsheetApp.flush(); // finish the write before the lock opens
@@ -601,6 +644,50 @@ function deleteFood(ss, items, onlyAi) {
   return { ok: true, saved: saved, rejected: rejected };
 }
 
+/* ---------------- mailbox for AI agents ---------------- */
+
+/** Adds notes. It never changes a note that is there already, so a retry with the same id is safe. */
+function sendMail(ss, items, from) {
+  if (items.length > MAIL_MAX.items) return { error: 'send ' + MAIL_MAX.items + ' notes or fewer at once' };
+  const tab = readTab(ss, 'mailbox');
+  const mine = tab.rows.filter(r => r.from === from);
+  let waiting = mine.filter(r => r.status === 'new').length;
+  const saved = [], rejected = [], there = [], added = [];
+  items.forEach(item => {
+    const x = item || {};
+    try {
+      if (!isId(x.id)) throw new Error('bad id');
+      if (mine.concat(added).some(r => r.id === x.id)) { there.push(x.id); return; }
+      const row = {
+        id: x.id, from: from, kind: oneOf(x.kind || 'question', MAIL_KINDS, 'kind'),
+        note: need(text(x.note, 'note', MAIL_MAX.note), 'note'),
+        sent_at: new Date().toISOString(), status: 'new', answer: '', answered_at: ''
+      };
+      if (hasSecret(row.note)) throw new Error('the note has a key or a private link in it. Take it out');
+      if (waiting >= MAIL_MAX.waiting) throw new Error('too many notes wait for an answer. Try again later');
+      waiting++;
+      added.push(row);
+      saved.push(x.id);
+    } catch (err) {
+      rejected.push({ id: String(x.id || ''), error: err.message });
+    }
+  });
+  if (added.length) writeRows(tab.sh, 'mailbox', tab.head, tab.rows.length + 2, added);
+  return { ok: true, saved: saved, rejected: rejected, already_there: there };
+}
+
+/** One agent's own notes, newest first. With an id: only that note. */
+function getMail(from, id) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss.getSheetByName('mailbox')) return { mail: [] };
+  const mine = readTab(ss, 'mailbox').rows.filter(r => r.from === from && (!id || r.id === id));
+  return { mail: mine.reverse().slice(0, MAIL_MAX.shown) };
+}
+
+function hasSecret(note) {
+  return note.indexOf(SECRET) >= 0 || /(food|mail)_[0-9a-f]{16}/i.test(note) || /script\.google\.com\/macros|\/exec\b/i.test(note);
+}
+
 /* ---- input checks: each returns a clean row or throws a short message ---- */
 
 function cleanFood(x) {
@@ -657,9 +744,9 @@ function oneOf(v, list, label) {
   return v;
 }
 
-function text(v, label) {
+function text(v, label, max) {
   const t = String(v === null || v === undefined ? '' : v).trim();
-  if (t.length > TEXT_MAX) throw new Error(label + ' is too long');
+  if (t.length > (max || TEXT_MAX)) throw new Error(label + ' is too long');
   return t;
 }
 
