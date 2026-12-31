@@ -459,7 +459,7 @@ nav .i{width:24px;height:24px}
           <button class="btn soft" id="btnSyncPull">Download</button>
           <button class="btn soft" id="btnSyncPush">Upload</button>
         </div>
-        <div class="quiet">Download uses the Sheet copy if it is newer. Upload replaces the workouts in the Sheet with the ones on this device.</div>
+        <div class="quiet">Download gets new workouts from the Sheet and keeps the ones you logged here. Upload replaces the workouts in the Sheet with the ones on this device. It asks first if the Sheet has something different.</div>
       </div>
       <details id="syncSetup">
         <summary><span id="syncSetupLabel">Set up sync</span><svg class="i s"><use href="#i-down"/></svg></summary>
@@ -893,7 +893,7 @@ const KEY='ironlog.v1';
 let mem=null;
 const store={
   load(){ try{const raw=localStorage.getItem(KEY); if(raw) return JSON.parse(raw);}catch(e){} return mem; },
-  save(d){ mem=d; try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){} if(window.__syncQueue)window.__syncQueue(); },
+  save(d){ mem=d; try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){} },
   ok(){ try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return true;}catch(e){return false;} }
 };
 
@@ -913,7 +913,7 @@ const save=()=>store.save(S);
    Plain save() just persists (navigating weeks/days, re-saving on load) without
    affecting which device "wins" a sync conflict — merely opening the app on a
    device should never make its data look newer than another device's real logs. */
-const touch=()=>{ S.updatedAt=Date.now(); save(); };
+const touch=()=>{ S.updatedAt=Date.now(); save(); if(window.__syncQueue)window.__syncQueue(); };
 save();
 
 /* register every program-listed sub (and any previously saved custom subs) into EX
@@ -1508,33 +1508,95 @@ const sync={
   cfg(){ try{const raw=localStorage.getItem(SYNC_KEY); if(raw)return JSON.parse(raw);}catch(e){} return memCfg; },
   setCfg(c){ memCfg=c; try{ c?localStorage.setItem(SYNC_KEY,JSON.stringify(c)):localStorage.removeItem(SYNC_KEY);}catch(e){} },
   status(k,msg){ const p=$('#syncStatus'); p.className='syncPill '+k; p.textContent={off:'off',idle:'connected',on:'synced',busy:'working…',err:'problem'}[k]; $('#syncMsg').textContent=msg||''; },
-  async pull(){
+  async get(c){
+    const j=await (await fetch(`${c.url}?token=${encodeURIComponent(c.token)}`)).json();
+    if(j.error)throw new Error(j.error);
+    if(j.state&&!j.state.logs)throw new Error('The Sheet has no workout data that the app can read.');
+    return j.state||null;
+  },
+  async post(c){
+    const sent=JSON.stringify(S);
+    const j=await (await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:c.token,state:S})})).json();
+    if(j.error)throw new Error(j.error);
+    setBase(JSON.parse(sent)); // S can change while the upload runs
+    this.status('on','Uploaded to sheet '+new Date().toLocaleTimeString());
+  },
+  take(s,msg){
+    S=s; registerCustomSubs(); mem=S; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+    renderAll(); renderSyncUI();
+    if(msg)this.status('on',msg);
+  },
+  /* Always read the Sheet before writing to it. The Sheet is only replaced when this device
+     already has all that is in it. If both sides changed, both sets of changes are kept. */
+  async check(){
     const c=this.cfg(); if(!c)return;
     this.status('busy');
-    const res=await fetch(`${c.url}?token=${encodeURIComponent(c.token)}`);
-    const j=await res.json();
-    if(j.error)throw new Error(j.error);
-    if(j.state&&(j.state.updatedAt||0)>(S.updatedAt||0)){
-      S=j.state; registerCustomSubs(); try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} mem=S;
-      renderAll(); renderSyncUI();
-      this.status('on','Downloaded newer data from the sheet.');
-    } else if(j.state&&(S.updatedAt||0)>(j.state.updatedAt||0)){
-      await this.push(); // logged with no internet: the sheet does not have it yet
+    const theirs=await this.get(c), at=theirs?theirs.updatedAt||0:0, mine=S.updatedAt||0;
+    const changed=base.joined&&base.at!=null?mine!==base.at:!!mine;
+    if(!theirs){
+      if(changed)await this.post(c); else this.status('on','The Sheet has no workouts yet.');
+    } else if(base.joined&&at===mine){
+      if(base.at!==at)setBase(theirs);
+      this.status('on','This device and the Sheet have the same workouts.');
+    } else if(!changed){
+      setBase(theirs); this.take(theirs,'Downloaded newer data from the sheet.');
+    } else if(base.joined&&base.at===at){
+      await this.post(c);
     } else {
-      this.status('on','Nothing newer on the sheet — this device is already up to date.');
+      const both=mergeStates(base.state||seedState(),S,theirs,base.joined&&mine>at);
+      both.updatedAt=Math.max(Date.now(),at+1);
+      setBase(theirs); this.take(both);
+      await this.post(c);
     }
   },
-  async push(){
+  /* the Upload button: the only way to replace a Sheet that this device does not match */
+  async replace(){
     const c=this.cfg(); if(!c)return;
     this.status('busy');
-    const res=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:c.token,state:S})});
-    const j=await res.json();
-    if(j.error)throw new Error(j.error);
-    this.status('on','Uploaded to sheet '+new Date().toLocaleTimeString());
-  }
+    let same=false;
+    try{const theirs=await this.get(c); same=!theirs||(base.joined&&base.at===(theirs.updatedAt||0));}catch(e){}
+    if(!same&&!confirm('The Sheet can have workouts that are not on this device. Replace all workouts in the Sheet with the ones on this device?')){
+      this.status('idle','Not uploaded. The Sheet did not change.'); return;
+    }
+    await this.post(c);
+  },
+  /* one at a time, so an old answer cannot land on top of a newer one */
+  run(job){ const p=syncLast.then(()=>this[job]()); syncLast=p.catch(()=>{}); return p.catch(e=>this.status('err',e.message)); }
 };
-let syncT=null;
-window.__syncQueue=()=>{ if(!sync.cfg())return; clearTimeout(syncT); syncT=setTimeout(()=>sync.push().catch(e=>sync.status('err',e.message)),2500); };
+let syncLast=Promise.resolve(), syncT=null;
+window.__syncQueue=()=>{ if(!sync.cfg())return; clearTimeout(syncT); syncT=setTimeout(()=>sync.run('check'),2500); };
+
+/* base = the last copy that this device and the Sheet had in common. It shows which side changed.
+   joined is false until a new device has had the Sheet's workouts. Then the Sheet wins a tie.
+   Read it only once per page: another tab can change the saved one, but not this page's S. */
+const BASE_KEY='ironlog.base';
+let base={joined:false,at:null,state:null};
+function keepBase(b){ base=b; try{localStorage.setItem(BASE_KEY,JSON.stringify(b));}catch(e){} }
+const setBase=s=>keepBase({joined:true,at:s.updatedAt||0,state:s});
+try{
+  const b=JSON.parse(localStorage.getItem(BASE_KEY));
+  if(b)base=b; else if(sync.cfg())base.joined=true; // connected before the app kept a base
+}catch(e){}
+
+/* For each key: the side that changed it wins. If both changed it, mineWins decides. */
+function mergeKeys(old,mine,theirs,mineWins){
+  const out={}, J=JSON.stringify;
+  new Set([...Object.keys(theirs),...Object.keys(mine)]).forEach(k=>{
+    const o=J(old[k]), m=J(mine[k]), t=J(theirs[k]);
+    const v=m===o?theirs[k]:t===o||mineWins?mine[k]:theirs[k];
+    if(v!==undefined)out[k]=v;
+  });
+  return out;
+}
+function mergeStates(old,mine,theirs,mineWins){
+  const m3=f=>mergeKeys(f(old),f(mine),f(theirs),mineWins);
+  const place=m3(s=>({p:[s.cycle,s.week,s.day]})).p;
+  const names=m3(s=>{const o={};Object.entries(s.customSubs||{}).forEach(([e,l])=>l.forEach(c=>{o[e+' '+c.id]=c.name;}));return o;});
+  const customSubs={};
+  Object.keys(names).forEach(k=>{const i=k.indexOf(' '), e=k.slice(0,i); (customSubs[e]=customSubs[e]||[]).push({id:k.slice(i+1),name:names[k]});});
+  return {...theirs,cycle:place[0],week:place[1],day:place[2],customSubs,
+    logs:m3(s=>s.logs||{}),slotOverride:m3(s=>s.slotOverride||{}),openNotes:mine.openNotes||{}};
+}
 
 function relTime(ms){
   if(!ms)return 'never';
@@ -1557,16 +1619,17 @@ function renderSyncUI(){
 $('#btnSyncSave').onclick=()=>{
   const url=$('#syncUrl').value.trim(), token=$('#syncToken').value.trim();
   if(!url.startsWith('https://script.google.com/')){sync.status('err','The link must start with https://script.google.com/ and end with /exec.');return;}
+  if(!base.joined)keepBase(base); // a new device: the Sheet wins until it has the Sheet's workouts
   sync.setCfg({url,token});
   renderSyncUI(); $('#syncSetup').open=false;
   sync.status('idle',"Connected. Tap Download to get the workouts from the Sheet.");
 };
-$('#btnSyncPull').onclick=()=>sync.pull().catch(e=>sync.status('err',e.message));
-$('#btnSyncPush').onclick=()=>sync.push().catch(e=>sync.status('err',e.message));
+$('#btnSyncPull').onclick=()=>sync.run('check');
+$('#btnSyncPush').onclick=()=>sync.run('replace');
 $('#btnSyncOff').onclick=()=>{ sync.setCfg(null); renderSyncUI(); sync.status('off','Disconnected. Your data stays on this device.'); };
 renderSyncUI();
-if(sync.cfg()){ sync.pull().catch(e=>sync.status('err',e.message)); }
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&sync.cfg()){ sync.pull().catch(()=>{}); renderSyncUI(); } });
+if(sync.cfg())sync.run('check');
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&sync.cfg()){ sync.run('check'); renderSyncUI(); } });
 
 /* ---------------- FOOD ----------------
    Food lives apart from S on purpose. S is replaced whole on every sync, so a
