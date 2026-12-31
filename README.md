@@ -82,6 +82,16 @@ Access to GitHub is not enough, because your data is in your Sheet and not in th
 
 To stop an agent, run `newFoodKey` again. The old key stops working at once. You do not need to redeploy.
 
+### Let AI agents leave notes for Claude
+
+An agent can leave a note in the `mailbox` tab, and Claude writes the answer in the same row. Each agent has its own key, so it reads only its own notes. The food key does not open the mailbox.
+
+1. In Apps Script, put the agent's name in `MAIL_AGENT` (small letters), save, pick `newMailKey` and click **Run**. Copy the key from the log.
+2. Give the agent this guide: `https://raw.githubusercontent.com/dimsumforyou/workout/main/MAILBOX_AGENTS.md`
+3. Give it your `/exec` URL and the mailbox key through its secure credential prompt, not in the chat.
+
+To stop an agent, run `removeMailKey` with its name in `MAIL_AGENT`.
+
 ## No internet (at the gym)
 
 The app opens with no internet after you opened it one time with internet. `sw.js` keeps a copy of the page on the phone. With internet you always get the newest page. On slow internet it opens the saved copy after 3 seconds, and you get the newest page the next time.
