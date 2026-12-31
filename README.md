@@ -70,9 +70,11 @@ You can add your own columns to these tabs, but do not rename the existing ones.
 
 **Updating from an older version:** put the new `Code.gs` in your script (keep your own `SECRET`) and deploy a **new version** *before* you use the new app. Until then the Food screen keeps food on the phone and tells you the Sheet has the old script.
 
-## Let an AI log food for you
+## Let an AI log food and set targets for you
 
-Any AI agent that can call a web API can add food. It gets its own key, which works for food only. It cannot see or change workouts.
+Any AI agent that can call a web API can add food and set your daily targets. It gets its own key, which works for food and targets only. It cannot see or change workouts or weight. Agents that open this repo find their start page in [AGENTS.md](AGENTS.md).
+
+Access to GitHub is not enough, because your data is in your Sheet and not in this repo. Each agent needs the link and the key.
 
 1. In Apps Script, pick `newFoodKey` in the toolbar and click **Run**. Copy the key from the **Execution log**.
 2. Give the agent this guide: `https://raw.githubusercontent.com/dimsumforyou/workout/main/FOOD_AGENTS.md`

@@ -1,12 +1,13 @@
-# Log food in Iron Log (guide for any AI agent)
+# Log food and set targets in Iron Log (guide for any AI agent)
 
-You can add food to the user's Iron Log food diary. You need two things from the user, and both are private:
+You can add food to the user's Iron Log food diary and set the daily targets. You need two things from the user, and both are private:
 
 - `URL`: the web app link that ends in `/exec`
 - `FOOD_KEY`: a key that starts with `food_`
 
 Keep both in your secure credential store. Never print them, put them in a chat, or send them to another site.
-The key works for food only. It cannot see or change workouts.
+The key works for food and daily targets only. It cannot see or change workouts, weight or other health data.
+The data is in the user's Google Sheet, not on GitHub. Never write it to a repository.
 
 ## Add food
 
@@ -81,6 +82,32 @@ Delete the wrong food, then add the right one with a **new** `id`. You can only 
 ```json
 { "token": "FOOD_KEY", "action": "food.delete", "items": [{ "id": "2027-01-04-lunch-burrito-7f3a" }] }
 ```
+
+## Set the daily targets
+
+Send a POST the same way as for food:
+
+```json
+{
+  "token": "FOOD_KEY",
+  "action": "targets.set",
+  "items": [
+    { "start_date": "2027-02-01", "kcal": 2000, "protein_g": 150, "carbs_g": 200, "fat_g": 65 }
+  ]
+}
+```
+
+| Field | Rule |
+|---|---|
+| `start_date` | **Required.** `YYYY-MM-DD`, today or later. The target counts from this day until the next `start_date`. |
+| `kcal` | **Required.** 1200 to 6000. |
+| `protein_g`, `carbs_g`, `fat_g` | **Required.** `4 x protein + 4 x carbs + 9 x fat` must be within 10% of `kcal`. |
+| `goal_weight`, `weight_unit` | Optional. `lb` or `kg`. Left out: the goal weight stays as it was. |
+
+- The target is set when its `start_date` is in `saved`. The reply also has all `targets`, so check your numbers there.
+- To correct a target, send the same `start_date` again with all the numbers. It replaces the old one.
+- Only set numbers that the user gave you or said yes to. If you work out new numbers, show them first and wait for a yes.
+- If the reply says that the key cannot do this, the user's script is an older version. Tell the user.
 
 ## Read food and targets
 
